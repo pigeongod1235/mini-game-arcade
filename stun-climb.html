@@ -97,6 +97,7 @@ addEventListener('resize',resize);resize();
 
 const LANE=480,HORIZON=0.62,STUN_MS=600,JUMP_MS=120;
 const laneX=()=>(W-LANE)/2;
+const wScale=()=>Math.min(1,W/(LANE+60),H/640); // uniform world scale for small screens
 const rand=(a,b)=>a+Math.random()*(b-a);
 
 /* ---------------- modes ---------------- */
@@ -399,23 +400,26 @@ function openEditor(){
   updateEditInfo();
 }
 function drawEditor(now){
-  const T=E.tower,ANCHOR=edAnchor();
+  const T=E.tower,ANCHOR=edAnchor(),WS=wScale();
   const esy=wy=>ANCHOR-(wy-E.camY);
   const sxw=wx=>laneX()+wx;
-  // lane guide lines
-  ctx.strokeStyle='rgba(139,155,255,.16)';ctx.lineWidth=2;
-  ctx.beginPath();
-  ctx.moveTo(laneX(),0);ctx.lineTo(laneX(),H);
-  ctx.moveTo(laneX()+LANE,0);ctx.lineTo(laneX()+LANE,H);
-  ctx.stroke();
-  // title
+  // title (screen space, unscaled)
   ctx.font='800 15px ui-sans-serif,system-ui,sans-serif';
   ctx.textAlign='center';ctx.textBaseline='alphabetic';
   ctx.fillStyle='rgba(200,210,255,.5)';
   ctx.fillText('TOWER EDITOR · '+T.length+' STAIRS',W/2,28);
+  const vyT=ANCHOR-(ANCHOR+170)/WS,vyB=ANCHOR+(H-ANCHOR+170)/WS;
+  ctx.save();
+  ctx.translate(W/2,ANCHOR);ctx.scale(WS,WS);ctx.translate(-W/2,-ANCHOR);
+  // lane guide lines
+  ctx.strokeStyle='rgba(139,155,255,.16)';ctx.lineWidth=2;
+  ctx.beginPath();
+  ctx.moveTo(laneX(),vyT);ctx.lineTo(laneX(),vyB);
+  ctx.moveTo(laneX()+LANE,vyT);ctx.lineTo(laneX()+LANE,vyB);
+  ctx.stroke();
   for(let i=0;i<T.length;i++){
     const pl=T[i],py=esy(i*STEP);
-    if(py<-80||py>H+80)continue;
+    if(py<vyT||py>vyB)continue;
     const isSel=i===E.sel,isTop=i===T.length-1;
     ctx.save();
     if(isSel){ctx.shadowColor='#6ee7ff';ctx.shadowBlur=16}
@@ -460,6 +464,7 @@ function drawEditor(now){
       ctx.fillText('TOP',sxw(pl.x),fyp-52);
     }
   }
+  ctx.restore();
   ctx.textBaseline='alphabetic';
 }
 // toolbar wiring
@@ -483,7 +488,8 @@ cv.addEventListener('pointerdown',e=>{
   if(screen!=='edit')return;
   e.preventDefault();
   try{cv.setPointerCapture(e.pointerId)}catch(err){}
-  const px=e.clientX,py=e.clientY,ANCHOR=edAnchor();
+  const WS=wScale(),ax=W/2,ay=edAnchor();
+  const px=ax+(e.clientX-ax)/WS,py=ay+(e.clientY-ay)/WS,ANCHOR=ay;
   for(let i=E.tower.length-1;i>=0;i--){
     const pl=E.tower[i],ppy=ANCHOR-(i*STEP-E.camY);
     if(px>=laneX()+pl.x-pl.w/2-10&&px<=laneX()+pl.x+pl.w/2+10&&py>=ppy-14&&py<=ppy+26){
@@ -494,7 +500,8 @@ cv.addEventListener('pointerdown',e=>{
 });
 cv.addEventListener('pointermove',e=>{
   if(screen!=='edit'||!edrag)return;
-  const px=e.clientX,py=e.clientY;
+  const WS=wScale(),ax=W/2,ay=edAnchor();
+  const px=ax+(e.clientX-ax)/WS,py=ay+(e.clientY-ay)/WS;
   if(edrag.pan){E.camY+=py-edrag.lastY;edrag.lastY=py;clampCam()}
   else{
     const pl=E.tower[edrag.i];
@@ -505,7 +512,7 @@ cv.addEventListener('pointermove',e=>{
 const edEnd=()=>{if(screen!=='edit')return;if(edrag&&!edrag.pan)fixNearEqual();edrag=null};
 cv.addEventListener('pointerup',edEnd);
 cv.addEventListener('pointercancel',edEnd);
-cv.addEventListener('wheel',e=>{if(screen!=='edit')return;e.preventDefault();E.camY-=e.deltaY*.5;clampCam()},{passive:false});
+cv.addEventListener('wheel',e=>{if(screen!=='edit')return;e.preventDefault();E.camY-=e.deltaY*.5/wScale();clampCam()},{passive:false});
 
 /* ---------------- drawing ---------------- */
 const stars=[];for(let i=0;i<90;i++)stars.push({x:Math.random(),y:Math.random(),d:rand(.3,1),r:rand(.6,1.8)});
@@ -558,6 +565,10 @@ function frame(now){
 
     ctx.save();
     if(S.shake>0)ctx.translate((Math.random()-.5)*S.shake*10,(Math.random()-.5)*S.shake*10);
+    const WS=wScale();
+    ctx.translate(W/2,H*HORIZON);ctx.scale(WS,WS);ctx.translate(-W/2,-H*HORIZON);
+    const vyT=H*HORIZON-(H*HORIZON+170)/WS,vyB=H*HORIZON+(H-H*HORIZON+170)/WS;
+    const vxL=W/2-(W/2+170)/WS,vxR=W/2+(W/2+170)/WS;
 
     const sx=wx=>laneX()+wx, sy=wy=>H*HORIZON-(wy-S.camY);
 
@@ -565,7 +576,7 @@ function frame(now){
     const req=S.jump?S.jump.to:S.cur;
     for(let i=0;i<S.platforms.length;i++){
       const pl=S.platforms[i],py=sy(pl.y);
-      if(py<-80||py>H+80)continue;
+      if(py<vyT||py>vyB)continue;
       const isNext=(i===req+1);
       ctx.save();
       if(isNext){ctx.shadowColor='#6ee7ff';ctx.shadowBlur=(M.dark?26:16)+6*Math.sin(now*.006)}
@@ -602,14 +613,14 @@ function frame(now){
     // lava
     if(M.lava){
       const ly=sy(S.lavaY);
-      if(ly<H+90){
+      if(ly<vyB){
         ctx.save();
         const wave=x=>ly+Math.sin(x*.02+now*.004)*6+Math.sin(x*.045-now*.003)*4;
         ctx.beginPath();
-        ctx.moveTo(0,H+60);ctx.lineTo(0,wave(0));
-        for(let x=16;x<=W;x+=16)ctx.lineTo(x,wave(x));
-        ctx.lineTo(W,H+60);ctx.closePath();
-        const lg=ctx.createLinearGradient(0,ly-70,0,H);
+        ctx.moveTo(vxL,vyB);ctx.lineTo(vxL,wave(vxL));
+        for(let x=vxL+16;x<=vxR;x+=16)ctx.lineTo(x,wave(x));
+        ctx.lineTo(vxR,vyB);ctx.closePath();
+        const lg=ctx.createLinearGradient(0,ly-70,0,vyB);
         lg.addColorStop(0,'rgba(255,120,30,0)');
         lg.addColorStop(.3,'rgba(255,120,30,.4)');
         lg.addColorStop(1,'rgba(140,25,8,.95)');
@@ -617,7 +628,7 @@ function frame(now){
         ctx.strokeStyle='rgba(255,205,90,.95)';ctx.lineWidth=3;
         ctx.shadowColor='#ff8c20';ctx.shadowBlur=18;
         ctx.beginPath();
-        for(let x=0;x<=W;x+=16){const yy=wave(x);x===0?ctx.moveTo(x,yy):ctx.lineTo(x,yy)}
+        for(let x=vxL;x<=vxR;x+=16){const yy=wave(x);x===vxL?ctx.moveTo(x,yy):ctx.lineTo(x,yy)}
         ctx.stroke();
         ctx.restore();
       }
@@ -668,7 +679,7 @@ function frame(now){
       dk.addColorStop(.55,'rgba(3,5,13,.38)');
       dk.addColorStop(.85,'rgba(3,5,13,.9)');
       dk.addColorStop(1,'rgba(3,5,13,.99)');
-      ctx.fillStyle=dk;ctx.fillRect(0,0,W,H);
+      ctx.fillStyle=dk;ctx.fillRect(vxL,vyT,vxR-vxL,vyB-vyT);
     }
 
     // stun countdown ring
@@ -686,7 +697,7 @@ function frame(now){
     // death flash
     if(S.flash>0){
       ctx.fillStyle='rgba(255,60,70,'+(S.flash*.3)+')';
-      ctx.fillRect(0,0,W,H);
+      ctx.fillRect(vxL,vyT,vxR-vxL,vyB-vyT);
     }
 
     ctx.restore();

@@ -76,6 +76,7 @@ addEventListener('resize',resize);resize();
 
 const LANE=480,HORIZON=0.62,HIT=14,FLOOR=18;
 const laneX=()=>(W-LANE)/2;
+const wScale=()=>Math.min(1,W/(LANE+60),H/640); // uniform world scale for small screens
 const rand=(a,b)=>a+Math.random()*(b-a);
 const clamp=(v,a,b)=>v<a?a:(v>b?b:v);
 const fmtT=t=>t<60?t.toFixed(2)+'s':Math.floor(t/60)+':'+(t%60).toFixed(2).padStart(5,'0');
@@ -331,23 +332,28 @@ function frame(now){
 
     ctx.save();
     if(S.shake>0)ctx.translate((Math.random()-.5)*S.shake*12,(Math.random()-.5)*S.shake*12);
+    const WS=wScale();
+    ctx.translate(W/2,H*HORIZON);ctx.scale(WS,WS);ctx.translate(-W/2,-H*HORIZON);
+    const vyT=H*HORIZON-(H*HORIZON+300)/WS,vyB=H*HORIZON+(H-H*HORIZON+300)/WS;
+    const vxL=W/2-(W/2+300)/WS,vxR=W/2+(W/2+300)/WS;
     const sx=wx=>laneX()+wx, sy=wy=>H*HORIZON-(wy-S.camY);
 
     // ground
     const gy=sy(0);
-    if(gy<H+40){
-      ctx.fillStyle='#10152b';ctx.fillRect(0,gy,W,H-gy+40);
-      ctx.fillStyle='#39466f';ctx.fillRect(0,gy,W,3);
+    if(gy<vyB){
+      ctx.fillStyle='#10152b';ctx.fillRect(vxL,gy,vxR-vxL,vyB-gy);
+      ctx.fillStyle='#39466f';ctx.fillRect(vxL,gy,vxR-vxL,3);
     }
 
     // shaft walls + depth ticks
     ctx.fillStyle='#1a2140';
-    ctx.fillRect(laneX()-14,0,14,H);ctx.fillRect(laneX()+LANE,0,14,H);
+    ctx.fillRect(laneX()-14,vyT,14,vyB-vyT);ctx.fillRect(laneX()+LANE,vyT,14,vyB-vyT);
     ctx.fillStyle='#39466f';
-    ctx.fillRect(laneX()-2,0,2,H);ctx.fillRect(laneX()+LANE,0,2,H);
-    const tick0=Math.floor((S.camY-100)/80)*80;
+    ctx.fillRect(laneX()-2,vyT,2,vyB-vyT);ctx.fillRect(laneX()+LANE,vyT,2,vyB-vyT);
+    const aY=H*HORIZON;
+    const tick0=Math.floor((S.camY+(aY-H)/WS-20)/80)*80;
     ctx.fillStyle='rgba(120,140,200,.25)';
-    for(let wy=tick0;wy<S.camY+H;wy+=80){
+    for(let wy=tick0;wy<S.camY+aY/WS+20;wy+=80){
       const ty=sy(wy);
       ctx.fillRect(laneX()-10,ty,6,2);ctx.fillRect(laneX()+LANE+4,ty,6,2);
     }
@@ -355,7 +361,7 @@ function frame(now){
     // obstacles
     for(const o of S.obs){
       const py=sy(o.y);
-      if(py<-70||py>H+70)continue;
+      if(py<vyT||py>vyB)continue;
       if(o.type==='g'){
         const gc=gapCxAt(o,now),gl=gc-o.gapW/2,gr=gc+o.gapW/2;
         ctx.fillStyle='#2c3557';
@@ -384,7 +390,7 @@ function frame(now){
     // summit finish gate
     if(M.finite){
       const fy=sy(M.finite);
-      if(fy>-120&&fy<H+120){
+      if(fy>vyT&&fy<vyB){
         ctx.save();ctx.shadowColor='#ffd76a';ctx.shadowBlur=22;
         const cols=Math.ceil(LANE/14);
         for(let r=0;r<2;r++)for(let c=0;c<cols;c++){
@@ -439,7 +445,7 @@ function frame(now){
       dk.addColorStop(.5,'rgba(4,3,8,.34)');
       dk.addColorStop(.82,'rgba(4,3,8,.9)');
       dk.addColorStop(1,'rgba(4,3,8,.99)');
-      ctx.fillStyle=dk;ctx.fillRect(0,0,W,H);
+      ctx.fillStyle=dk;ctx.fillRect(vxL,vyT,vxR-vxL,vyB-vyT);
     }
 
     // start hint
@@ -458,7 +464,7 @@ function frame(now){
     // death flash
     if(S.flash>0){
       ctx.fillStyle='rgba(255,110,60,'+(S.flash*.32)+')';
-      ctx.fillRect(0,0,W,H);
+      ctx.fillRect(vxL,vyT,vxR-vxL,vyB-vyT);
     }
 
     ctx.restore();
