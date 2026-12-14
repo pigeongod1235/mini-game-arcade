@@ -107,7 +107,7 @@ addEventListener('resize',resize);resize();
 
 const LANE=480,HORIZON=0.62,STUN_MS=600,JUMP_MS=120;
 let EASY=localStorage.getItem('sc_even')==='1'; // EVEN STEPS option: uniform size & spacing
-const EZ_W=120,EZ_OFF=110;
+const EZ_W=120,EZ_OFF=80;
 const laneX=()=>(W-LANE)/2;
 const wScale=()=>Math.min(1,W/(LANE+60),H/640); // uniform world scale for small screens
 const rand=(a,b)=>a+Math.random()*(b-a);
@@ -137,9 +137,11 @@ let screen='menu'; // menu | play | over
 
 function makePlatform(prev){
   if(EASY){
-    if(!S.ezDir)S.ezDir=(Math.random()<.5?-1:1);
-    const d=S.ezDir;S.ezDir=-d;
-    return {x:LANE/2+d*EZ_OFF,y:prev.y+STEP,w:EZ_W};
+    const dx=(Math.random()<.5?-1:1)*EZ_OFF;
+    let x=prev.x+dx;
+    if(x<75)x=prev.x+Math.abs(dx);
+    if(x>LANE-75)x=prev.x-Math.abs(dx);
+    return {x,y:prev.y+STEP,w:EZ_W};
   }
   const dy=rand(82,108);
   const dx=(Math.random()<.5?-1:1)*rand(85,170);
@@ -246,9 +248,16 @@ function startMode(k){
     let t=loadTower();
     if(!t&&E.tower&&E.tower.length>=2)t=E.tower;
     if(!t)t=randTower();
-    if(EASY){ // respace the run to even steps (saved tower untouched)
-      const d0=(t.length>1?Math.sign(t[1].x-t[0].x):1)||1;
-      t=t.map((p,i)=>({x:i===0?LANE/2:LANE/2+d0*(i%2?1:-1)*EZ_OFF,w:i===0?180:EZ_W}));
+    if(EASY){ // respace the run to even steps, keeping the tower's direction pattern (saved tower untouched)
+      const nt=[{x:LANE/2,w:180}];let px=LANE/2;
+      for(let i=1;i<t.length;i++){
+        const dx=((Math.sign(t[i].x-t[i-1].x))||1)*EZ_OFF;
+        let x=px+dx;
+        if(x<75)x=px+Math.abs(dx);
+        if(x>LANE-75)x=px-Math.abs(dx);
+        nt.push({x,w:EZ_W});px=x;
+      }
+      t=nt;
     }
     S.platforms=t.map((p,i)=>({x:p.x,y:i*STEP,w:p.w}));
     S.platforms[S.platforms.length-1].finish=true;
@@ -372,8 +381,14 @@ function randTower(){
   const t=[{x:LANE/2,w:180}];let prev=t[0];
   const n=8+Math.floor(Math.random()*8);
   if(EASY){
-    let d=(Math.random()<.5?-1:1);
-    for(let i=0;i<n;i++){t.push({x:LANE/2+d*EZ_OFF,w:EZ_W});d=-d;}
+    let px=LANE/2;
+    for(let i=0;i<n;i++){
+      const dx=(Math.random()<.5?-1:1)*EZ_OFF;
+      let x=px+dx;
+      if(x<75)x=px+Math.abs(dx);
+      if(x>LANE-75)x=px-Math.abs(dx);
+      t.push({x,w:EZ_W});px=x;
+    }
     return t;
   }
   for(let i=0;i<n;i++){
