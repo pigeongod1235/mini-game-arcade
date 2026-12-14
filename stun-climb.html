@@ -109,7 +109,7 @@ const LANE=480,HORIZON=0.62,STUN_MS=600,JUMP_MS=120;
 let EASY=localStorage.getItem('sc_even')==='1'; // EVEN STEPS option: uniform size & spacing
 const EZ_W=120,EZ_OFF=80;
 const laneX=()=>(W-LANE)/2;
-const wScale=()=>Math.min(1,W/(LANE+60),H/640); // uniform world scale for small screens
+const wScale=()=>Math.min(1,W/(LANE+180),H/760,W>560?W/950:9); // wider view on phones/tablets; desktop untouched
 const rand=(a,b)=>a+Math.random()*(b-a);
 
 /* ---------------- modes ---------------- */
@@ -133,7 +133,7 @@ function bestText(m){const b=getBest(m);if(b==null)return'—';return (m==='spri
 /* ---------------- state ---------------- */
 const S={mode:null,over:false,platforms:[],cur:0,jump:null,camY:0,shake:0,landT:-1e9,
          stunUntil:0,score:0,runT0:0,finishTime:0,lavaY:-220,flash:0,
-         hopTimes:[],speed:0,trail:[],speedTxt:'',speedFlash:0,flashCooldown:0};
+         hopTimes:[],speed:0,trail:[]};
 let screen='menu'; // menu | play | over
 
 function makePlatform(prev){
@@ -244,7 +244,7 @@ function showOver(title,stats,newBest){
 function startMode(k){
   S.mode=k;S.over=false;S.score=0;S.cur=0;S.jump=null;S.camY=0;S.shake=0;
   S.stunUntil=0;S.runT0=0;S.finishTime=0;S.lavaY=-220;S.flash=0;S.ezDir=0;
-  S.hopTimes.length=0;S.speed=0;S.trail.length=0;S.speedFlash=0;S.flashCooldown=0;slines.length=0;parts.length=0;
+  S.hopTimes.length=0;S.speed=0;S.trail.length=0;slines.length=0;parts.length=0;
   parts.length=0;
   if(k==='custom'){
     let t=loadTower();
@@ -317,16 +317,7 @@ function move(d){
   if(!S.runT0)S.runT0=now;
   ac();
   if(now<S.stunUntil)return;
-  if(S.jump){
-    // chain: press the next direction mid-air, hop again instantly — no waiting
-    if(S.jump.to+1<S.platforms.length&&d===dirFor(S.jump.to)){
-      const p=playerPos(now);
-      S.jump={from:S.jump.to,to:S.jump.to+1,t0:now,dur:JUMP_MS,x0:p.x,y0:p.y};
-      S.hopTimes.push(now);S.camY-=1.5+2.5*Math.min(1,S.speed/8);
-      ensure();addScore();sfx.up();
-    }
-    return; // wrong direction mid-air is ignored
-  }
+  if(S.jump)return; // mid-air presses ignored — no chain hopping; time your press for the landing
   if(d===dirFor(S.cur)){
     const pl=S.platforms[S.cur];
     S.jump={from:S.cur,to:S.cur+1,t0:now,dur:JUMP_MS,x0:pl.x,y0:pl.y};
@@ -612,12 +603,7 @@ function frame(now){
     const cut=now-700;
     while(S.hopTimes.length&&S.hopTimes[0]<cut)S.hopTimes.shift();
     S.speed+=(S.hopTimes.length/.7-S.speed)*Math.min(1,dt*10);
-    const sp=Math.max(0,Math.min(1,(S.speed-2.4)/4.1)); // 0 below ~2.4/s, full at ~6.5/s
-    if(S.speed>6&&now>S.flashCooldown){
-      S.speedFlash=1;S.flashCooldown=now+1600;
-      S.speedTxt=['BLAZING!','MAX VELOCITY!','TOO FAST!','GONE!','LUDICIOUS!'][Math.floor(Math.random()*5)];
-    }
-    S.speedFlash=Math.max(0,S.speedFlash-dt*1.1);
+    const sp=Math.max(0,Math.min(1,(S.speed-2.0)/3.5)); // 0 below ~2/s, full at ~5.5/s
     if(sp>.15&&S.jump){S.trail.push({x:p.x,y:p.y,t:now});if(S.trail.length>14)S.trail.shift();}
     while(S.trail.length&&now-S.trail[0].t>300)S.trail.shift();
     const lagCap=Math.min(190,H*.28);
@@ -628,7 +614,7 @@ function frame(now){
 
     ctx.save();
     if(S.shake>0)ctx.translate((Math.random()-.5)*S.shake*10,(Math.random()-.5)*S.shake*10);
-    const WS=wScale();
+    const WS=wScale()*(1-sp*.16); // FOV pull-back while at speed
     ctx.translate(W/2,H*HORIZON);ctx.scale(WS,WS);ctx.translate(-W/2,-H*HORIZON);
     const vyT=H*HORIZON-(H*HORIZON+170)/WS,vyB=H*HORIZON+(H-H*HORIZON+170)/WS;
     const vxL=W/2-(W/2+170)/WS,vxR=W/2+(W/2+170)/WS;
@@ -794,22 +780,11 @@ function frame(now){
     while(slines.length>120)slines.shift();
 
     ctx.restore();
-    // screen-space: speed vignette + hype text
+    // screen-space: speed vignette
     if(sp>.15){
       const vg=ctx.createRadialGradient(W/2,H*.55,Math.min(W,H)*.32,W/2,H*.55,Math.hypot(W,H)*.62);
       vg.addColorStop(0,'rgba(4,7,18,0)');vg.addColorStop(1,'rgba(4,7,18,'+(sp*.5).toFixed(3)+')');
       ctx.fillStyle=vg;ctx.fillRect(0,0,W,H);
-    }
-    if(S.speedFlash>0){
-      const f=S.speedFlash;
-      ctx.save();
-      ctx.globalAlpha=Math.min(1,f*1.6);
-      ctx.font='900 italic '+Math.round(34+26*(1-f))+'px ui-sans-serif,system-ui,sans-serif';
-      ctx.textAlign='center';ctx.textBaseline='middle';
-      ctx.shadowColor='#6ee7ff';ctx.shadowBlur=24;
-      ctx.fillStyle='#aef3ff';
-      ctx.fillText(S.speedTxt,W/2,H*.26-(1-f)*26);
-      ctx.restore();
     }
   }
   requestAnimationFrame(frame);
@@ -821,7 +796,8 @@ requestAnimationFrame(frame);
 
 // tiny test hooks (harmless)
 window.__S=S;window.__dirFor=dirFor;window.__move=move;window.__start=startMode;window.__screen=()=>screen;
-window.__fx=()=>({speed:+S.speed.toFixed(2),sp:+Math.max(0,Math.min(1,(S.speed-2.4)/4.1)).toFixed(2),trail:S.trail.length,lines:slines.length,parts:parts.length,flash:S.speedFlash>0?S.speedTxt:''});
+window.__fx=()=>({speed:+S.speed.toFixed(2),sp:+Math.max(0,Math.min(1,(S.speed-2.0)/3.5)).toFixed(2),trail:S.trail.length,lines:slines.length,parts:parts.length});
+window.__ws=()=>wScale();
 window.__E=E;window.__openEditor=openEditor;window.__saveTower=saveTower;window.__loadTower=loadTower;window.__fix=fixNearEqual;
 </script>
 </body>
