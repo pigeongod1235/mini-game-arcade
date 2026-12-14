@@ -157,7 +157,7 @@ function ensure(){
   const hi=Math.max(S.cur,S.jump?S.jump.to:0);
   while(S.platforms.length<hi+14)S.platforms.push(makePlatform(S.platforms[S.platforms.length-1]));
 }
-const dirFor=i=>Math.sign(S.platforms[i+1].x-S.platforms[i].x);
+const dirFor=i=>{const a=S.platforms[i],b=S.platforms[i+1];return b&&a?Math.sign(b.x-a.x):0};
 
 function playerPos(now){
   if(S.jump){
@@ -317,7 +317,27 @@ function move(d){
   if(!S.runT0)S.runT0=now;
   ac();
   if(now<S.stunUntil)return;
-  if(S.jump)return; // mid-air presses ignored — no chain hopping; time your press for the landing
+  if(S.jump){
+    const canChain=S.jump.to+1<S.platforms.length;
+    if(canChain&&d===dirFor(S.jump.to)){
+      // chain: correct-direction press mid-air hops again instantly — unlimited speed for well-timed play
+      const p=playerPos(now);
+      S.jump={from:S.jump.to,to:S.jump.to+1,t0:now,dur:JUMP_MS,x0:p.x,y0:p.y};
+      S.hopTimes.push(now);S.camY-=1.5+2.5*Math.min(1,S.speed/8);
+      ensure();addScore();sfx.up();
+    }else if(canChain){
+      // wrong direction mid-air = stun (One Life = death) — mashing both buttons no longer free-chains
+      if(MODES[S.mode].lethal){
+        die('ONE LIFE','You turned the wrong way at height <b>'+S.score+'</b>.');
+        return;
+      }
+      S.stunUntil=now+STUN_MS;S.shake=1;
+      const p=playerPos(now);
+      spawnBurst(p.x,p.y);
+      sfx.bad();
+    }
+    return; // no platform ahead (finish): ignore the press
+  }
   if(d===dirFor(S.cur)){
     const pl=S.platforms[S.cur];
     S.jump={from:S.cur,to:S.cur+1,t0:now,dur:JUMP_MS,x0:pl.x,y0:pl.y};
@@ -353,8 +373,8 @@ addEventListener('keydown',e=>{
     else if(e.key==='Enter'){saveTower();startMode('custom')}
     return;
   }
-  if(e.key==='ArrowLeft'||e.key==='a'||e.key==='A'){e.preventDefault();move(-1)}
-  else if(e.key==='ArrowRight'||e.key==='d'||e.key==='D'){e.preventDefault();move(1)}
+  if(e.key==='ArrowLeft'||e.key==='a'||e.key==='A'){e.preventDefault();if(!e.repeat)move(-1)}
+  else if(e.key==='ArrowRight'||e.key==='d'||e.key==='D'){e.preventDefault();if(!e.repeat)move(1)}
 });
 btnL.addEventListener('pointerdown',e=>{e.preventDefault();move(-1)});
 btnR.addEventListener('pointerdown',e=>{e.preventDefault();move(1)});
