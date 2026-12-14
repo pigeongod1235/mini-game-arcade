@@ -25,16 +25,25 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b0e1a;font-family:ui
 #tPlay:hover{border-color:#7ef0d4;background:rgba(126,240,212,.15)}
 #editInfo{font-size:11.5px;letter-spacing:.5px;opacity:.8}
 .thint{font-size:10.5px;opacity:.45;letter-spacing:.3px;text-align:center}
-.overlay{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:13px;background:rgba(8,10,22,.9);backdrop-filter:blur(4px);text-align:center;padding:20px;transition:opacity .3s}
+.overlay{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;gap:10px;background:rgba(8,10,22,.9);backdrop-filter:blur(4px);text-align:center;padding:20px;transition:opacity .3s;overflow-y:auto}
+.overlay>:first-child{margin-top:auto}
+.overlay>:last-child{margin-bottom:auto}
 .overlay.hidden{opacity:0;pointer-events:none}
-#menu h1{font-size:46px;margin:0;letter-spacing:3px;background:linear-gradient(90deg,#6ee7ff,#8b9bff);-webkit-background-clip:text;background-clip:text;color:transparent}
-.tag{margin:0 0 8px;opacity:.8;font-size:14px}
-#modeList{display:flex;flex-direction:column;gap:10px;width:min(430px,92vw)}
-.mode{display:flex;flex-direction:column;gap:3px;align-items:flex-start;padding:13px 18px;border-radius:14px;border:1px solid rgba(139,155,255,.4);background:rgba(20,26,51,.75);color:#e8ecff;cursor:pointer;text-align:left;transition:transform .1s,border-color .15s,background .15s;font-family:inherit}
+#menu h1{font-size:40px;margin:0;letter-spacing:3px;background:linear-gradient(90deg,#6ee7ff,#8b9bff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.tag{margin:0 0 2px;opacity:.8;font-size:14px}
+#modeList{display:flex;flex-direction:column;gap:8px;width:min(430px,92vw)}
+.mode{display:flex;flex-direction:column;gap:3px;align-items:flex-start;padding:11px 16px;border-radius:14px;border:1px solid rgba(139,155,255,.4);background:rgba(20,26,51,.75);color:#e8ecff;cursor:pointer;text-align:left;transition:transform .1s,border-color .15s,background .15s;font-family:inherit}
 .mode:hover{border-color:#6ee7ff;background:rgba(110,231,255,.12);transform:translateX(4px)}
 .mname{font-weight:800;letter-spacing:2px;font-size:17px;color:#8fe9ff}
 .mdesc{font-size:12.5px;opacity:.8;line-height:1.35}
 .mbest{font-size:11px;opacity:.55;letter-spacing:1px}
+#tgEasy{width:min(430px,92vw);display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 16px;border-radius:14px;border:1px solid rgba(139,155,255,.4);background:rgba(20,26,51,.75);color:#e8ecff;cursor:pointer;font-family:inherit;text-align:left;transition:border-color .15s,background .15s}
+#tgEasy:hover{border-color:#6ee7ff;background:rgba(110,231,255,.08)}
+#tgEasy .tl{font-weight:800;letter-spacing:2px;font-size:14px;color:#8fe9ff;display:flex;flex-direction:column;gap:2px}
+#tgEasy .ts{font-weight:400;letter-spacing:.3px;font-size:11px;opacity:.65;color:#e8ecff}
+#tgEasy .st{font-size:11px;font-weight:800;letter-spacing:1px;padding:4px 12px;border-radius:20px;border:1px solid rgba(139,155,255,.5);opacity:.75;flex:none}
+#tgEasy.on{border-color:rgba(126,240,212,.65)}
+#tgEasy.on .st{background:rgba(126,240,212,.16);border-color:#7ef0d4;color:#7ef0d4;opacity:1}
 .hint{font-size:12px;opacity:.55;margin-top:10px;max-width:460px;line-height:1.5}
 #over h2{font-size:40px;margin:0;letter-spacing:3px}
 #overStats{font-size:16px;opacity:.9;line-height:1.7}
@@ -75,6 +84,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b0e1a;font-family:ui
 <div id="menu" class="overlay">
   <h1>STUN CLIMB</h1>
   <p class="tag">Five ways to climb — or build your own.</p>
+  <button id="tgEasy" title="all stairs the same size and spacing — easier rhythm"><span class="tl">EVEN STEPS<span class="ts">every stair the same size &amp; spacing · easier rhythm</span></span><span class="st">OFF</span></button>
   <div id="modeList"></div>
   <p class="hint">&#8592; &#8594; arrow keys (or A/D) &middot; or tap the buttons &middot; wrong way = 0.6s stun &middot; chain hops mid-air for max speed</p>
 </div>
@@ -96,6 +106,8 @@ function resize(){DPR=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight
 addEventListener('resize',resize);resize();
 
 const LANE=480,HORIZON=0.62,STUN_MS=600,JUMP_MS=120;
+let EASY=localStorage.getItem('sc_even')==='1'; // EVEN STEPS option: uniform size & spacing
+const EZ_W=120,EZ_OFF=110;
 const laneX=()=>(W-LANE)/2;
 const wScale=()=>Math.min(1,W/(LANE+60),H/640); // uniform world scale for small screens
 const rand=(a,b)=>a+Math.random()*(b-a);
@@ -124,6 +136,11 @@ const S={mode:null,over:false,platforms:[],cur:0,jump:null,camY:0,shake:0,landT:
 let screen='menu'; // menu | play | over
 
 function makePlatform(prev){
+  if(EASY){
+    if(!S.ezDir)S.ezDir=(Math.random()<.5?-1:1);
+    const d=S.ezDir;S.ezDir=-d;
+    return {x:LANE/2+d*EZ_OFF,y:prev.y+STEP,w:EZ_W};
+  }
   const dy=rand(82,108);
   const dx=(Math.random()<.5?-1:1)*rand(85,170);
   let x=prev.x+dx;
@@ -190,6 +207,10 @@ function buildMenu(){
   eb.addEventListener('click',openEditor);
   list.appendChild(eb);
 }
+const tgEasy=$('tgEasy');
+function refreshEasy(){tgEasy.classList.toggle('on',EASY);tgEasy.querySelector('.st').textContent=EASY?'ON':'OFF'}
+tgEasy.addEventListener('click',()=>{EASY=!EASY;try{localStorage.setItem('sc_even',EASY?'1':'0')}catch(e){}refreshEasy()});
+refreshEasy();
 function updateBestHud(){
   if(!S.mode){bestEl.textContent='0';return}
   bestEl.textContent=bestText(S.mode);
@@ -219,12 +240,16 @@ function showOver(title,stats,newBest){
 }
 function startMode(k){
   S.mode=k;S.over=false;S.score=0;S.cur=0;S.jump=null;S.camY=0;S.shake=0;
-  S.stunUntil=0;S.runT0=0;S.finishTime=0;S.lavaY=-220;S.flash=0;
+  S.stunUntil=0;S.runT0=0;S.finishTime=0;S.lavaY=-220;S.flash=0;S.ezDir=0;
   parts.length=0;
   if(k==='custom'){
     let t=loadTower();
     if(!t&&E.tower&&E.tower.length>=2)t=E.tower;
     if(!t)t=randTower();
+    if(EASY){ // respace the run to even steps (saved tower untouched)
+      const d0=(t.length>1?Math.sign(t[1].x-t[0].x):1)||1;
+      t=t.map((p,i)=>({x:i===0?LANE/2:LANE/2+d0*(i%2?1:-1)*EZ_OFF,w:i===0?180:EZ_W}));
+    }
     S.platforms=t.map((p,i)=>({x:p.x,y:i*STEP,w:p.w}));
     S.platforms[S.platforms.length-1].finish=true;
     MODES.custom.finite=S.platforms.length-1;
@@ -233,7 +258,7 @@ function startMode(k){
     S.platforms=[{x:LANE/2,y:0,w:180}];
     if(fin){
       for(let i=1;i<=fin;i++)S.platforms.push(makePlatform(S.platforms[S.platforms.length-1]));
-      S.platforms[fin].w=200;S.platforms[fin].finish=true;
+      S.platforms[fin].w=EASY?EZ_W:200;S.platforms[fin].finish=true;
     }else ensure();
   }
   const fin=MODES[k].finite;
@@ -346,6 +371,11 @@ const saveTower=()=>{try{localStorage.setItem('sc_tower',JSON.stringify(E.tower)
 function randTower(){
   const t=[{x:LANE/2,w:180}];let prev=t[0];
   const n=8+Math.floor(Math.random()*8);
+  if(EASY){
+    let d=(Math.random()<.5?-1:1);
+    for(let i=0;i<n;i++){t.push({x:LANE/2+d*EZ_OFF,w:EZ_W});d=-d;}
+    return t;
+  }
   for(let i=0;i<n;i++){
     const nw=Math.round(rand(95,135));
     let x=prev.x+(Math.random()<.5?-1:1)*rand(85,170);
