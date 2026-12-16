@@ -112,7 +112,12 @@ const LANE=480,HORIZON=0.62,STUN_MS=600,JUMP_MS=120;
 let EASY=localStorage.getItem('sc_even')==='1'; // EVEN STEPS option: uniform size & spacing
 const EZ_W=120,EZ_OFF=80;
 const laneX=()=>(W-LANE)/2;
-const wScale=()=>Math.min(1,W/(LANE+180),H/760,W>560?W/950:9); // wider view on phones/tablets; desktop untouched
+const wScale=()=>{
+  let s=Math.min(1,W/(LANE+180),H/760,W>560?W/950:9); // wider view on phones/tablets; desktop untouched
+  // iPad-class screens: guarantee ~7 stairs of headroom above the cube even at speed (7*~95px + camera-lag/arc margin)
+  if(Math.min(W,H)>=800&&Math.max(W,H)<=Math.min(W,H)*1.5)s=Math.min(s,H*HORIZON/900);
+  return s;
+};
 const rand=(a,b)=>a+Math.random()*(b-a);
 
 /* ---------------- modes ---------------- */
