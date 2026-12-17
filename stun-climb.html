@@ -179,7 +179,7 @@ function bestText(m){const b=getBest(m);if(b==null)return'—';return (m==='spri
 const S={mode:null,over:false,platforms:[],cur:0,jump:null,camY:0,shake:0,landT:-1e9,
          stunUntil:0,score:0,runT0:0,finishTime:0,lavaY:-220,flash:0,
          hopTimes:[],speed:0,peak:0,endT:0,trail:[],
-         mirror:false,grav:null,autoT:null,warpFlash:0};
+         mirror:false,grav:null,warpFlash:0};
 let screen='menu'; // menu | play | over
 
 /* ---------------- tower generation ---------------- */
@@ -189,7 +189,7 @@ function pickKind(i){
   if(i>=20){wD=.09;wB=.08;wM=.06;wR=.06;wG=.07;wH=.06;wW=.05}
   if(i>=45){wD=.10;wB=.09;wM=.07;wR=.07;wG=.08;wH=.08;wW=.07} // ramp up the weirdness with altitude
   if(EASY){wD*=.6;wB*=.6;wM*=.6;wR*=.6;wG*=.6;wH*=.6;wW*=.6}
-  const r=Math.random();
+  let r=Math.random();
   if(r<wD)return'dash';r-=wD;
   if(r<wB)return'bounce';r-=wB;
   if(r<wM)return'mover';r-=wM;
@@ -363,7 +363,7 @@ function showOver(title,stats,newBest){
 function startMode(k){
   S.mode=k;S.over=false;S.score=0;S.cur=0;S.jump=null;S.camY=0;S.shake=0;
   S.stunUntil=0;S.runT0=0;S.finishTime=0;S.lavaY=-220;S.flash=0;
-  S.mirror=false;S.grav=null;S.autoT=null;S.warpFlash=0;
+  S.mirror=false;S.grav=null;S.warpFlash=0;
   S.hopTimes.length=0;S.speed=0;S.peak=0;S.endT=0;S.trail.length=0;slines.length=0;parts.length=0;
   if(k==='custom'){
     let t=loadTower();
@@ -412,7 +412,7 @@ function checkHeightBest(){
 }
 function die(title,stats){
   if(S.over)return;
-  S.over=true;S.endT=performance.now();S.shake=1.5;S.flash=1;S.autoT=null;
+  S.over=true;S.endT=performance.now();S.shake=1.5;S.flash=1;
   const p=playerPos(performance.now());
   spawnBurst(p.x,p.y);
   sfx.bad();
@@ -440,7 +440,6 @@ function move(d){
   if(!S.runT0)S.runT0=now;
   ac();
   if(now<S.stunUntil)return;
-  if(S.autoT)return; // auto-launch wind-up: a brief locked window so nothing can race it
   if(S.jump){
     if(S.jump.auto)return; // riding a bounce/dash: no steering, no stun
     if(S.mirror)d=-d; // mirror portal: left and right swap
@@ -480,7 +479,7 @@ function move(d){
 function doWarp(wo){
   const now=performance.now();
   const t=Math.min(S.cur+(wo||5),S.platforms.length-1);
-  if(t===S.cur){onLand();return} // degenerate tower: stay put
+  if(t===S.cur)return; // nowhere to warp (defensive — must not re-enter onLand)
   const from=playerPos(now);
   spawnBurst(from.x,from.y,'178,108,255');
   S.cur=t;S.jump=null;S.landT=now;
@@ -520,26 +519,20 @@ function onLand(){
       return;
     }
   }else if(k==='bounce'){
-    const sk=p.sk||2;
-    S.autoT={at:now+90,fn:()=>{ // spring launches you sk stairs up — a short locked window first
-      const to=Math.min(S.cur+sk,S.platforms.length-1);
-      const pl2=S.platforms[S.cur];
-      doJump(to,200*gravDurMul(),84*gravArcMul(),true);
-      sfx.bounce();spawnBurst(plX(pl2,performance.now()),pl2.y,'82,224,138');
-    }};
+    // spring launches you sk stairs up — instantly, on the landing frame
+    const to=Math.min(S.cur+(p.sk||2),S.platforms.length-1);
+    doJump(to,200*gravDurMul(),84*gravArcMul(),true);
+    sfx.bounce();spawnBurst(px,p.y,'82,224,138');
   }else if(k==='dash'){
-    S.autoT={at:now+60,fn:()=>{ // dash pad zips you to the very next stair, almost instantly
-      const to=Math.min(S.cur+1,S.platforms.length-1);
-      const pl2=S.platforms[S.cur];
-      const nx=S.platforms[to];
-      const dn=nx?Math.sign(nx.x-pl2.x)||1:1;
-      doJump(to,Math.max(28,45*gravDurMul()),10*gravArcMul(),true);
-      sfx.dash();
-      for(let i=0;i<7;i++)parts.push({x:pl2.x+rand(-14,14),y:pl2.y-rand(4,26),vx:-dn*rand(120,260),vy:rand(-14,14),g:0,life:rand(.2,.4),t:0,r:rand(1.5,3),c:'255,201,94'});
-    }};
+    // dash pad zips you to the very next stair — instantly, on the landing frame
+    const to=Math.min(S.cur+1,S.platforms.length-1);
+    const nx=S.platforms[to];
+    const dn=nx?Math.sign(nx.x-p.x)||1:1;
+    doJump(to,Math.max(28,45*gravDurMul()),10*gravArcMul(),true);
+    sfx.dash();
+    for(let i=0;i<7;i++)parts.push({x:p.x+rand(-14,14),y:p.y-rand(4,26),vx:-dn*rand(120,260),vy:rand(-14,14),g:0,life:rand(.2,.4),t:0,r:rand(1.5,3),c:'255,201,94'});
   }else if(k==='warp'){
-    const wo=p.wo||5;
-    S.autoT={at:now+130,fn:()=>doWarp(wo)}; // ring charges up, then folds space
+    doWarp(p.wo||5); // the ring folds space the instant you land
   }
 }
 addEventListener('keydown',e=>{
@@ -917,10 +910,6 @@ function frame(now){
     const M=MODES[S.mode];
 
     // --- logic ---
-    // scheduled auto-launch (bounce / dash / warp wind-up)
-    if(S.autoT&&!S.over&&screen==='play'){
-      if(now>=S.autoT.at){const f=S.autoT.fn;S.autoT=null;if(!S.jump)f()}
-    }
     if(S.jump&&(now-S.jump.t0)/S.jump.dur>=1){
       S.cur=S.jump.to;S.jump=null;S.landT=now;
       if(M.finite&&S.cur>=M.finite)finishRace(now);
@@ -1191,7 +1180,7 @@ requestAnimationFrame(frame);
 window.__S=S;window.__dirFor=dirFor;window.__move=move;window.__start=startMode;window.__screen=()=>screen;
 window.__fx=()=>({speed:+S.speed.toFixed(2),sp:+Math.max(0,Math.min(1,(S.speed-2.0)/3.5)).toFixed(2),trail:S.trail.length,lines:slines.length,parts:parts.length});
 window.__ws=()=>wScale();
-window.__mech=()=>({mirror:S.mirror,grav:S.grav?S.grav.mode+'x'+S.grav.left:null,auto:!!S.autoT,kinds:S.platforms.slice(0,40).map(p=>p.k||'normal').join(',')});
+window.__mech=()=>({mirror:S.mirror,grav:S.grav?S.grav.mode+'x'+S.grav.left:null,kinds:S.platforms.slice(0,40).map(p=>p.k||'normal').join(',')});
 window.__E=E;window.__openEditor=openEditor;window.__saveTower=saveTower;window.__loadTower=loadTower;window.__fix=fixNearEqual;
 </script>
 </body>
