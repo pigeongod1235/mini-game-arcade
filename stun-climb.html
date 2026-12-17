@@ -648,7 +648,7 @@ function frame(now){
     if(sp>.15&&S.jump){S.trail.push({x:p.x,y:p.y,t:now});if(S.trail.length>14)S.trail.shift();}
     while(S.trail.length&&now-S.trail[0].t>300)S.trail.shift();
     const lagCap=Math.min(190,H*.28);
-    S.camY+=(p.y-S.camY)*Math.min(1,dt*(9-4.5*sp));
+    S.camY+=(p.y-S.camY)*Math.min(.5,dt*20); // camera tracks tightly (partially smooth, never a snap) so stairs above the cube stay visible
     if(p.y-S.camY>lagCap)S.camY=p.y-lagCap;
     S.shake=Math.max(S.shake-dt*3,sp*.3);
     S.flash=Math.max(0,S.flash-dt*2.2);
