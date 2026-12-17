@@ -6,42 +6,34 @@
 <title>Mini Game Arcade</title>
 <style>
 *{box-sizing:border-box}
-html,body{margin:0;min-height:100%;background:radial-gradient(1200px 700px at 50% -10%,#1a2140 0%,#0b0e1a 60%);font-family:ui-sans-serif,system-ui,'Segoe UI',Roboto,sans-serif;color:#e8ecff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px 16px}
-h1{font-size:40px;margin:0 0 6px;letter-spacing:2px;background:linear-gradient(90deg,#7ef0d4,#6ee7ff,#ffd36e,#ff9d3c);-webkit-background-clip:text;background-clip:text;color:transparent}
-.sub{opacity:.65;margin:0 0 34px;font-size:14px;letter-spacing:1px}
-.cards{display:flex;gap:20px;flex-wrap:wrap;justify-content:center;width:100%;max-width:820px}
-.card{flex:1 1 320px;max-width:390px;text-decoration:none;color:inherit;border-radius:18px;padding:26px 24px;border:1px solid rgba(139,155,255,.35);background:rgba(20,26,51,.6);transition:transform .12s,border-color .2s,box-shadow .2s;display:flex;flex-direction:column;gap:10px}
-.card:hover{transform:translateY(-4px)}
-.card.climb:hover{border-color:#6ee7ff;box-shadow:0 8px 34px rgba(110,231,255,.18)}
-.card.rise:hover{border-color:#ffd36e;box-shadow:0 8px 34px rgba(255,180,80,.18)}
-.icon{font-size:40px;line-height:1}
-.name{font-size:24px;font-weight:800;letter-spacing:2px}
-.climb .name{color:#8fe9ff}
-.rise .name{color:#ffd36e}
-.desc{font-size:13.5px;opacity:.8;line-height:1.55}
-.play{margin-top:auto;font-size:13px;font-weight:700;letter-spacing:2px;opacity:.85}
-.climb .play{color:#7ef0d4}
-.rise .play{color:#ff9d3c}
-.foot{margin-top:36px;font-size:11.5px;opacity:.4;letter-spacing:1px}
+html,body{margin:0;min-height:100%;font-family:ui-sans-serif,system-ui,'Segoe UI',Roboto,sans-serif;color:#e8ecff;background:radial-gradient(1200px 700px at 50% -10%,#1a2350 0%,#0b0e1a 60%)}
+main{max-width:900px;margin:0 auto;padding:48px 20px;text-align:center}
+h1{font-size:clamp(30px,6vw,52px);letter-spacing:4px;margin:0 0 6px;background:linear-gradient(90deg,#6ee7ff,#8b9bff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{opacity:.65;margin:0 0 34px;font-size:15px}
+.cards{display:flex;gap:20px;justify-content:center;flex-wrap:wrap;max-width:460px;margin:0 auto}
+.card{flex:1 1 240px;text-decoration:none;color:inherit;background:rgba(20,26,51,.72);border:1px solid rgba(139,155,255,.35);border-radius:18px;padding:28px 22px;transition:transform .15s,border-color .15s,box-shadow .15s}
+.card:hover{transform:translateY(-4px);border-color:#6ee7ff;box-shadow:0 8px 34px rgba(110,231,255,.18)}
+.card .icon{font-size:44px;line-height:1;margin-bottom:12px}
+.card .name{font-size:21px;font-weight:800;letter-spacing:2px;color:#8fe9ff;margin-bottom:6px}
+.card.climb:hover .name{color:#6ee7ff}
+.card .desc{font-size:13px;opacity:.75;line-height:1.5}
+.card .play{display:inline-block;margin-top:14px;font-size:13px;font-weight:700;letter-spacing:2px;color:#6ee7ff}
+.foot{margin-top:44px;font-size:12px;opacity:.4}
 </style>
 </head>
 <body>
-<h1>MINI GAME ARCADE</h1>
-<p class="sub">two browser games &middot; no installs &middot; keyboard or touch</p>
-<div class="cards">
-  <a class="card climb" href="stun-climb.html">
-    <div class="icon">&#11036;</div>
-    <div class="name">STUN CLIMB</div>
-    <div class="desc">You are a square. Hop up the tower by picking the right arrow &mdash; go the wrong way and you're stunned for 0.6 seconds. Five modes: Sprint, Endless, Darkness, One Life and Meltdown.</div>
-    <div class="play">PLAY &rarr;</div>
-  </a>
-  <a class="card rise" href="cube-rise.html">
-    <div class="icon">&#10023;</div>
-    <div class="name">CUBE RISE</div>
-    <div class="desc">A different cube, a different game. Hold to rise, release to fall, and weave through the gaps of a vertical shaft. Four modes: Soar, Summit, Rush and Blackout.</div>
-    <div class="play">PLAY &rarr;</div>
-  </a>
-</div>
-<p class="foot">works on desktop and mobile &middot; best scores saved in your browser</p>
+<main>
+  <h1>MINI GAME ARCADE</h1>
+  <p class="sub">one browser game &middot; no installs &middot; keyboard or touch</p>
+  <div class="cards">
+    <a class="card climb" href="stun-climb.html">
+      <div class="icon">&#9699;</div>
+      <div class="name">STUN CLIMB</div>
+      <div class="desc">A square that only wants to go up. Pick the right arrow and hop &mdash; dash pads, bounce springs, warp rings, gravity portals, mirror switches, moving stairs and sentry orbs make every tower section different. Five modes plus a full tower editor.</div>
+      <div class="play">PLAY &#9654;</div>
+    </a>
+  </div>
+  <p class="foot">works on desktop and mobile &middot; best scores saved in your browser</p>
+</main>
 </body>
 </html>

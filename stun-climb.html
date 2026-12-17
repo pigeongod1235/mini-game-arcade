@@ -12,6 +12,11 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b0e1a;font-family:ui
 .score{font-size:46px;font-weight:800;letter-spacing:1px;text-shadow:0 2px 14px rgba(110,231,255,.35)}
 .sublabel{font-size:12px;letter-spacing:3px;opacity:.6;margin-top:2px}
 .sps{font-size:13px;letter-spacing:1px;opacity:.5;margin-top:6px;font-weight:600}
+.mods{display:flex;gap:8px;margin-top:8px;justify-content:center;flex-wrap:wrap}
+.chip{font-size:10.5px;font-weight:800;letter-spacing:1.5px;padding:3px 10px;border-radius:20px;border:1px solid;background:rgba(10,14,30,.55)}
+.chip.mir{color:#ff6cf0;border-color:rgba(255,108,240,.7)}
+.chip.gl{color:#79c0ff;border-color:rgba(121,192,255,.7)}
+.chip.gh{color:#ff9a5c;border-color:rgba(255,154,92,.7)}
 .best{position:fixed;top:16px;right:18px;font-size:14px;opacity:.75;z-index:5;letter-spacing:1px}
 #btnMenu{position:fixed;top:14px;left:14px;z-index:15;padding:8px 14px;border-radius:10px;border:1px solid rgba(139,155,255,.45);background:rgba(20,26,51,.7);color:#cdd6ff;font-weight:700;letter-spacing:2px;font-size:12px;cursor:pointer;font-family:inherit}
 #btnMenu:hover{border-color:#6ee7ff;background:rgba(110,231,255,.12)}
@@ -26,6 +31,13 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b0e1a;font-family:ui
 #tPlay:hover{border-color:#7ef0d4;background:rgba(126,240,212,.15)}
 #editInfo{font-size:11.5px;letter-spacing:.5px;opacity:.8}
 .thint{font-size:10.5px;opacity:.45;letter-spacing:.3px;text-align:center}
+#kindRow{gap:6px}
+#kindRow button{padding:7px 9px;font-size:10.5px;letter-spacing:1px}
+#kindRow button.on{border-color:#fff;background:rgba(110,231,255,.2);box-shadow:0 0 10px rgba(110,231,255,.4)}
+#edProps{min-height:32px;gap:8px}
+#edProps .pk{font-size:10.5px;font-weight:800;letter-spacing:1.5px;color:#8fe9ff}
+#edProps .pd{font-size:11px;opacity:.65;letter-spacing:.3px}
+#edProps button{padding:5px 10px;font-size:12px}
 .overlay{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;gap:10px;background:rgba(8,10,22,.9);backdrop-filter:blur(4px);text-align:center;padding:20px;transition:opacity .3s;overflow-y:auto}
 .overlay>:first-child{margin-top:auto}
 .overlay>:last-child{margin-bottom:auto}
@@ -45,6 +57,9 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b0e1a;font-family:ui
 #tgEasy .st{font-size:11px;font-weight:800;letter-spacing:1px;padding:4px 12px;border-radius:20px;border:1px solid rgba(139,155,255,.5);opacity:.75;flex:none}
 #tgEasy.on{border-color:rgba(126,240,212,.65)}
 #tgEasy.on .st{background:rgba(126,240,212,.16);border-color:#7ef0d4;color:#7ef0d4;opacity:1}
+#mech{display:flex;flex-wrap:wrap;gap:5px 14px;width:min(600px,94vw);justify-content:center;margin-top:2px}
+.mc{font-size:10.5px;opacity:.72;display:flex;align-items:center;gap:5px;letter-spacing:.4px}
+.mc i{width:8px;height:8px;border-radius:50%;display:inline-block;flex:none}
 .hint{font-size:12px;opacity:.55;margin-top:10px;max-width:460px;line-height:1.5}
 #over h2{font-size:40px;margin:0;letter-spacing:3px}
 #overStats{font-size:16px;opacity:.9;line-height:1.7}
@@ -63,6 +78,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b0e1a;font-family:ui
   <div class="score" id="score">0</div>
   <div class="sublabel" id="sublabel">HEIGHT</div>
   <div class="sps" id="sps">0.0 stairs/s</div>
+  <div class="mods" id="mods"></div>
 </div>
 <div class="best" id="bestWrap" style="display:none">BEST <span id="best">0</span></div>
 <button id="btnMenu" style="display:none">MENU</button>
@@ -73,23 +89,26 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b0e1a;font-family:ui
   <div id="editInfo">tower editor</div>
   <div class="trow">
     <button id="tAdd" title="add a stair above the top">+ ROW</button>
-    <button id="tDel" title="delete the selected stair">− ROW</button>
-    <button id="tWL" title="make the selected stair narrower">W −</button>
+    <button id="tDel" title="delete the selected stair">&minus; ROW</button>
+    <button id="tWL" title="make the selected stair narrower">W &minus;</button>
     <button id="tWR" title="make the selected stair wider">W +</button>
     <button id="tRand" title="generate a random tower">RANDOM</button>
     <button id="tReset" title="back to a simple 3-stair starter">RESET</button>
     <button id="tSave" title="save your tower">SAVE</button>
-    <button id="tPlay" title="play your tower">PLAY ▶</button>
+    <button id="tPlay" title="play your tower">PLAY &#9654;</button>
   </div>
-  <div class="thint">drag a stair to move it &middot; drag background or scroll to pan &middot; &uarr;&darr; select &middot; &larr;&rarr; nudge &middot; Del removes</div>
+  <div class="trow" id="kindRow" title="the mechanic of the selected stair"></div>
+  <div class="trow" id="edProps"></div>
+  <div class="thint">drag a stair to move it &middot; KIND buttons set its mechanic &middot; drag background or scroll to pan &middot; &uarr;&darr; select &middot; &larr;&rarr; nudge &middot; Del removes</div>
 </div>
 
 <div id="menu" class="overlay">
   <h1>STUN CLIMB</h1>
-  <p class="tag">Five ways to climb — or build your own.</p>
-  <button id="tgEasy" title="all stairs the same size and spacing — easier rhythm"><span class="tl">EVEN STEPS<span class="ts">every stair the same size &amp; spacing · easier rhythm</span></span><span class="st">OFF</span></button>
+  <p class="tag">Five ways to climb &mdash; or build your own.</p>
+  <button id="tgEasy" title="all stairs the same size and spacing &mdash; easier rhythm"><span class="tl">EVEN STEPS<span class="ts">every stair the same size &amp; spacing &middot; easier rhythm</span></span><span class="st">OFF</span></button>
   <div id="modeList"></div>
-  <p class="hint">&#8592; &#8594; arrow keys (or A/D) &middot; or tap the buttons &middot; wrong way = 0.6s stun &middot; chain hops mid-air for max speed</p>
+  <div id="mech"></div>
+  <p class="hint">&#8592; &#8594; arrow keys (or A/D) &middot; or tap the buttons &middot; wrong way = 0.6s stun &middot; chain hops mid-air for max speed &middot; colored stairs break the rules &mdash; learn them</p>
 </div>
 
 <div id="over" class="overlay hidden">
@@ -111,6 +130,7 @@ addEventListener('resize',resize);resize();
 const LANE=480,HORIZON=0.62,STUN_MS=600,JUMP_MS=120;
 let EASY=localStorage.getItem('sc_even')==='1'; // EVEN STEPS option: uniform size & spacing
 const EZ_W=120,EZ_OFF=80;
+const GRAV_SECT=6; // stairs a gravity portal bends the rules
 const laneX=()=>(W-LANE)/2;
 const wScale=()=>{
   let s=Math.min(1,W/(LANE+180),H/760,W>560?W/950:9); // wider view on phones/tablets; desktop untouched
@@ -120,18 +140,35 @@ const wScale=()=>{
 };
 const rand=(a,b)=>a+Math.random()*(b-a);
 
+/* ---------------- stair mechanics ----------------
+   Every stair can carry one mechanic. Colors are shared by the game,
+   the menu legend and the tower editor so players learn one language. */
+const KINDC={
+  normal:  {f:'#232b4d',s:'#39466f'},
+  dash:    {f:'#54401a',s:'#ffc95e'},
+  bounce:  {f:'#1f4d33',s:'#52e08a'},
+  warp:    {f:'#3d2a5c',s:'#b26cff'},
+  gravlow: {f:'#1f3a55',s:'#79c0ff'},
+  gravhigh:{f:'#552a1f',s:'#ff9a5c'},
+  mirror:  {f:'#4d2447',s:'#ff6cf0'},
+  mover:   {f:'#4d3a1f',s:'#ffd36e'},
+  hazard:  {f:'#3d1f28',s:'#ff5470'}
+};
+const KINDLIST=[['normal','NORMAL'],['dash','DASH'],['bounce','BOUNCE'],['warp','WARP'],['gravlow','GRAV \u2193'],['gravhigh','GRAV \u2191'],['mirror','MIRROR'],['mover','MOVE'],['hazard','HAZARD']];
+const isAutoKind=k=>k==='bounce'||k==='dash'||k==='warp'; // kinds that launch you again on their own
+
 /* ---------------- modes ---------------- */
 const MODES={
   sprint: {name:'SPRINT',   desc:'Race to the top of 200 stairs as fast as you can. Timer starts on your first hop.', best:'sprint_time',  finite:200},
-  endless:{name:'ENDLESS',  desc:'Go forever. No finish line — just you, the tower, and 0.6s of shame per mistake.',   best:'endless_h'},
-  dark:   {name:'DARKNESS', desc:'The lights are out. You are a small glow — barely see what\'s above you.',           best:'dark_h',   dark:true},
-  onelife:{name:'ONE LIFE', desc:'No stuns, no mercy. One wrong direction and the run is over.',                      best:'onelife_h', lethal:true},
-  lava:   {name:'MELTDOWN', desc:'The lava is rising — and it speeds up the longer you take. Climb or burn.',         best:'lava_h',   lava:true},
-  custom: {name:'YOUR TOWER',desc:'Your own tower, built in the editor.',best:'custom_time',custom:true}
+  endless:{name:'ENDLESS',  desc:'Go forever. No finish line &mdash; just you, the tower, the mechanics, and 0.6s of shame per mistake.',   best:'endless_h'},
+  dark:   {name:'DARKNESS', desc:'The lights are out. You are a small glow &mdash; barely see what\'s above you.',           best:'dark_h',   dark:true},
+  onelife:{name:'ONE LIFE', desc:'No stuns, no mercy. One wrong direction or sentry touch and the run is over.',                      best:'onelife_h', lethal:true},
+  lava:   {name:'MELTDOWN', desc:'The lava is rising &mdash; and it speeds up the longer you take. Climb or burn.',         best:'lava_h',   lava:true},
+  custom: {name:'YOUR TOWER',desc:'Your own tower, built in the editor &mdash; every mechanic is available there.',best:'custom_time',custom:true}
 };
 const $=id=>document.getElementById(id);
 const scoreEl=$('score'),subEl=$('sublabel'),spsEl=$('sps'),bestEl=$('best'),bestWrap=$('bestWrap'),
-      hudEl=$('hud'),menuEl=$('menu'),overEl=$('over'),btnL=$('btnL'),btnR=$('btnR'),btnMenu=$('btnMenu'),toolbarEl=$('toolbar');
+      hudEl=$('hud'),menuEl=$('menu'),overEl=$('over'),btnL=$('btnL'),btnR=$('btnR'),btnMenu=$('btnMenu'),toolbarEl=$('toolbar'),modsEl=$('mods');
 
 const getBest=m=>{const v=localStorage.getItem('sc_best_'+MODES[m].best);return v==null?null:+v};
 const setBest=(m,v)=>{try{localStorage.setItem('sc_best_'+MODES[m].best,v)}catch(e){}};
@@ -141,23 +178,66 @@ function bestText(m){const b=getBest(m);if(b==null)return'—';return (m==='spri
 /* ---------------- state ---------------- */
 const S={mode:null,over:false,platforms:[],cur:0,jump:null,camY:0,shake:0,landT:-1e9,
          stunUntil:0,score:0,runT0:0,finishTime:0,lavaY:-220,flash:0,
-         hopTimes:[],speed:0,peak:0,endT:0,trail:[]};
+         hopTimes:[],speed:0,peak:0,endT:0,trail:[],
+         mirror:false,grav:null,autoT:null,warpFlash:0};
 let screen='menu'; // menu | play | over
 
+/* ---------------- tower generation ---------------- */
+function pickKind(i){
+  if(i<8)return'normal'; // warm-up: plain stairs only
+  let wD=.08,wB=.07,wM=.05,wR=.04,wG=.05,wH=.04,wW=.03;
+  if(i>=20){wD=.09;wB=.08;wM=.06;wR=.06;wG=.07;wH=.06;wW=.05}
+  if(i>=45){wD=.10;wB=.09;wM=.07;wR=.07;wG=.08;wH=.08;wW=.07} // ramp up the weirdness with altitude
+  if(EASY){wD*=.6;wB*=.6;wM*=.6;wR*=.6;wG*=.6;wH*=.6;wW*=.6}
+  const r=Math.random();
+  if(r<wD)return'dash';r-=wD;
+  if(r<wB)return'bounce';r-=wB;
+  if(r<wM)return'mover';r-=wM;
+  if(r<wR)return'mirror';r-=wR;
+  if(r<wG)return Math.random()<.5?'gravlow':'gravhigh';r-=wG;
+  if(r<wH)return'hazard';r-=wH;
+  if(r<wW)return'warp';
+  return'normal';
+}
+function autoTargetedAt(arr,i){ // is stair i reached automatically (dash/bounce/warp from below)?
+  for(let j=Math.max(0,i-13);j<i;j++){
+    const q=arr[j];if(!q)continue;
+    if(q.k==='dash'&&j+1===i)return true;
+    if(q.k==='bounce'&&j+(q.sk||2)===i)return true;
+    if(q.k==='warp'&&j+(q.wo||5)===i)return true;
+  }
+  return false;
+}
+function sanitizeKinds(t){ // fairness: auto-arrivals never carry traps or teleporters; also caps nothing else
+  for(let i=0;i<t.length;i++){const q=t[i];if((q.k==='hazard'||q.k==='warp')&&autoTargetedAt(t,i))q.k='normal'}
+  return t;
+}
 function makePlatform(prev){
+  const i=S.platforms.length; // index this new stair will get
+  let x,y,w;
   if(EASY){
     const dx=(Math.random()<.5?-1:1)*EZ_OFF;
-    let x=prev.x+dx;
+    x=prev.x+dx;
     if(x<75)x=prev.x+Math.abs(dx);
     if(x>LANE-75)x=prev.x-Math.abs(dx);
-    return {x,y:prev.y+STEP,w:EZ_W};
+    y=prev.y+STEP;w=EZ_W;
+  }else{
+    y=prev.y+rand(82,108);
+    const dx=(Math.random()<.5?-1:1)*rand(85,170);
+    x=prev.x+dx;
+    if(x<75)x=prev.x+Math.abs(dx);
+    if(x>LANE-75)x=prev.x-Math.abs(dx);
+    w=rand(95,135);
   }
-  const dy=rand(82,108);
-  const dx=(Math.random()<.5?-1:1)*rand(85,170);
-  let x=prev.x+dx;
-  if(x<75)x=prev.x+Math.abs(dx);
-  if(x>LANE-75)x=prev.x-Math.abs(dx);
-  return {x,y:prev.y+dy,w:rand(95,135)};
+  let k=pickKind(i);
+  if(autoTargetedAt(S.platforms,i)&&(k==='hazard'||k==='warp'))k='normal';
+  if(isAutoKind(k)&&isAutoKind(prev.k))k='normal'; // cap auto-launch chains at two in a row
+  const pl={x,y,w,k};
+  if(k==='bounce')pl.sk=(i>60&&Math.random()<.35)?3:2;
+  else if(k==='warp')pl.wo=4+Math.floor(Math.random()*5); // warp 4-8 stairs ahead
+  else if(k==='mover'){pl.ma=rand(50,110);pl.ms=rand(1.2,2.4);pl.ph=rand(0,6.28)}
+  else if(k==='hazard'){pl.hamp=rand(55,95);pl.hms=rand(1.5,2.8);pl.hph=rand(0,6.28)}
+  return pl;
 }
 function ensure(){
   const fin=MODES[S.mode]&&MODES[S.mode].finite;
@@ -167,15 +247,34 @@ function ensure(){
 }
 const dirFor=i=>{const a=S.platforms[i],b=S.platforms[i+1];return b&&a?Math.sign(b.x-a.x):0};
 
+const plX=(pl,now)=>{ // live x of a stair (only movers oscillate; kept inside the lane)
+  if(pl.k!=='mover'||!pl.ma)return pl.x;
+  const v=pl.x+Math.sin(now*.001*(pl.ms||1.6)+(pl.ph||0))*pl.ma;
+  return v<pl.w/2+4?pl.w/2+4:(v>LANE-pl.w/2-4?LANE-pl.w/2-4:v);
+};
 function playerPos(now){
   if(S.jump){
     const j=S.jump,t=Math.min(1,(now-j.t0)/j.dur);
     const b=S.platforms[j.to];
     const e=t*t*(3-2*t);
-    return {x:j.x0+(b.x-j.x0)*e,y:j.y0+(b.y-j.y0)*e+46*4*t*(1-t)};
+    const bx=plX(b,now);
+    return {x:j.x0+(bx-j.x0)*e,y:j.y0+(b.y-j.y0)*e+(j.arc||46)*4*t*(1-t)};
   }
   const p=S.platforms[S.cur];
-  return {x:p.x,y:p.y};
+  return {x:plX(p,now),y:p.y};
+}
+
+/* ---------------- jump helpers ---------------- */
+const gravDurMul=()=>S.grav?(S.grav.mode==='low'?1.75:.6):1;  // low-G: long floaty arcs; high-G: fast snappy ones
+const gravArcMul=()=>S.grav?(S.grav.mode==='low'?1.45:.55):1;
+function doJump(to,dur,arc,auto){
+  const now=performance.now();
+  const pp=playerPos(now);
+  S.jump={from:S.jump?S.jump.to:S.cur,to,t0:now,dur:Math.max(28,dur),x0:pp.x,y0:pp.y,arc,auto:!!auto};
+  S.hopTimes.push(now);
+  S.camY-=(auto?1.2:1.3)+2.4*Math.min(1,S.speed/8);
+  if(S.grav&&--S.grav.left<=0)S.grav=null; // the bent-gravity section ends after GRAV_SECT stairs
+  ensure();
 }
 
 /* ---------------- audio ---------------- */
@@ -193,7 +292,14 @@ const sfx={
   up(){tone(560,.09,'sine',.12);tone(840,.12,'sine',.12,.07)},
   bad(){tone(170,.3,'sawtooth',.14,0,55)},
   land(){tone(230,.06,'triangle',.08)},
-  win(){[523,659,784,1047].forEach((f,i)=>tone(f,.16,'sine',.12,i*.09))}
+  win(){[523,659,784,1047].forEach((f,i)=>tone(f,.16,'sine',.12,i*.09))},
+  bounce(){tone(240,.13,'sine',.14,0,540);tone(520,.09,'sine',.06,.07)},
+  dash(){tone(760,.09,'sawtooth',.09,0,1500)},
+  warp(){tone(1250,.26,'sine',.12,0,190);tone(200,.24,'sine',.09,.24,860)},
+  mirror(){tone(420,.12,'triangle',.12,0,640);tone(640,.12,'triangle',.1,.12,420)},
+  hit(){tone(130,.3,'sawtooth',.17,0,42)},
+  grav(){tone(280,.22,'sine',.1,0,560)},
+  gravH(){tone(560,.22,'sine',.1,0,210)}
 };
 
 /* ---------------- particles ---------------- */
@@ -214,7 +320,7 @@ function buildMenu(){
   }
   const eb=document.createElement('button');eb.className='mode';
   const st=loadTower();
-  eb.innerHTML='<span class="mname">TOWER EDITOR</span><span class="mdesc">Build your own tower stair by stair, then play it. Drag stairs to move them, resize them, stack them however you like.</span><span class="mbest">'+(st?st.length+' STAIRS SAVED':'NO SAVED TOWER YET')+(getBest('custom')!=null?' &middot; BEST '+fmtT(getBest('custom')):'')+'</span>';
+  eb.innerHTML='<span class="mname">TOWER EDITOR</span><span class="mdesc">Build your own tower stair by stair, then play it. Drag stairs to move them, resize them, and turn any stair into a mechanic.</span><span class="mbest">'+(st?st.length+' STAIRS SAVED':'NO SAVED TOWER YET')+(getBest('custom')!=null?' &middot; BEST '+fmtT(getBest('custom')):'')+'</span>';
   eb.addEventListener('click',openEditor);
   list.appendChild(eb);
 }
@@ -256,33 +362,35 @@ function showOver(title,stats,newBest){
 }
 function startMode(k){
   S.mode=k;S.over=false;S.score=0;S.cur=0;S.jump=null;S.camY=0;S.shake=0;
-  S.stunUntil=0;S.runT0=0;S.finishTime=0;S.lavaY=-220;S.flash=0;S.ezDir=0;
+  S.stunUntil=0;S.runT0=0;S.finishTime=0;S.lavaY=-220;S.flash=0;
+  S.mirror=false;S.grav=null;S.autoT=null;S.warpFlash=0;
   S.hopTimes.length=0;S.speed=0;S.peak=0;S.endT=0;S.trail.length=0;slines.length=0;parts.length=0;
-  parts.length=0;
   if(k==='custom'){
     let t=loadTower();
-    if(!t&&E.tower&&E.tower.length>=2)t=E.tower;
+    if(!t&&E.tower&&E.tower.length>=2)t=E.tower.map(p=>({...p}));
     if(!t)t=randTower();
-    if(EASY){ // respace the run to even steps, keeping the tower's direction pattern (saved tower untouched)
-      const nt=[{x:LANE/2,w:180}];let px=LANE/2;
+    t=sanitizeKinds(t.map(p=>({...p}))); // fresh copies; saved/editor towers are never mutated
+    if(EASY){ // respace the run to even steps, keeping the tower's direction pattern & mechanics (saved tower untouched)
+      const nt=[{...t[0],x:LANE/2,w:180}];let px=LANE/2;
       for(let i=1;i<t.length;i++){
         const dx=((Math.sign(t[i].x-t[i-1].x))||1)*EZ_OFF;
         let x=px+dx;
         if(x<75)x=px+Math.abs(dx);
         if(x>LANE-75)x=px-Math.abs(dx);
-        nt.push({x,w:EZ_W});px=x;
+        nt.push({...t[i],x,w:EZ_W});px=x;
       }
       t=nt;
     }
-    S.platforms=t.map((p,i)=>({x:p.x,y:i*STEP,w:p.w}));
+    S.platforms=t.map((p,i)=>({...p,y:i*STEP}));
     S.platforms[S.platforms.length-1].finish=true;
+    S.platforms[S.platforms.length-1].k='normal'; // the top stair is always a plain, safe landing
     MODES.custom.finite=S.platforms.length-1;
   }else{
     const fin=MODES[k].finite;
-    S.platforms=[{x:LANE/2,y:0,w:180}];
+    S.platforms=[{x:LANE/2,y:0,w:180,k:'normal'}];
     if(fin){
       for(let i=1;i<=fin;i++)S.platforms.push(makePlatform(S.platforms[S.platforms.length-1]));
-      S.platforms[fin].w=EASY?EZ_W:200;S.platforms[fin].finish=true;
+      S.platforms[fin].w=EASY?EZ_W:200;S.platforms[fin].finish=true;S.platforms[fin].k='normal';
     }else ensure();
   }
   const fin=MODES[k].finite;
@@ -292,6 +400,7 @@ function startMode(k){
   subEl.textContent=fin?('STAIR 0/'+fin):'HEIGHT';
   scoreEl.textContent=fin?'0.00s':'0';
   spsEl.textContent='0.0 stairs/s';
+  modsEl.innerHTML='';frame._mh='';
   updateBestHud();
 }
 function checkHeightBest(){
@@ -303,7 +412,7 @@ function checkHeightBest(){
 }
 function die(title,stats){
   if(S.over)return;
-  S.over=true;S.endT=performance.now();S.shake=1.5;S.flash=1;
+  S.over=true;S.endT=performance.now();S.shake=1.5;S.flash=1;S.autoT=null;
   const p=playerPos(performance.now());
   spawnBurst(p.x,p.y);
   sfx.bad();
@@ -324,21 +433,22 @@ function finishRace(now){
   setTimeout(()=>showOver(title,stairs+' stairs in <b>'+fmtT(S.finishTime)+'</b>',nb),450);
 }
 
-/* ---------------- input ---------------- */
+/* ---------------- input & mechanics ---------------- */
 function move(d){
   if(screen!=='play'||S.over)return;
   const now=performance.now();
   if(!S.runT0)S.runT0=now;
   ac();
   if(now<S.stunUntil)return;
+  if(S.autoT)return; // auto-launch wind-up: a brief locked window so nothing can race it
   if(S.jump){
+    if(S.jump.auto)return; // riding a bounce/dash: no steering, no stun
+    if(S.mirror)d=-d; // mirror portal: left and right swap
     const canChain=S.jump.to+1<S.platforms.length;
     if(canChain&&d===dirFor(S.jump.to)){
       // chain: correct-direction press mid-air hops again instantly — unlimited speed for well-timed play
-      const p=playerPos(now);
-      S.jump={from:S.jump.to,to:S.jump.to+1,t0:now,dur:JUMP_MS,x0:p.x,y0:p.y};
-      S.hopTimes.push(now);S.camY-=1.5+2.5*Math.min(1,S.speed/8);
-      ensure();addScore();sfx.up();
+      doJump(S.jump.to+1,JUMP_MS*gravDurMul(),46*gravArcMul(),true);
+      sfx.up();
     }else if(canChain){
       // wrong direction mid-air = stun (One Life = death) — mashing both buttons no longer free-chains
       if(MODES[S.mode].lethal){
@@ -346,37 +456,91 @@ function move(d){
         return;
       }
       S.stunUntil=now+STUN_MS;S.shake=1;
-      const p=playerPos(now);
-      spawnBurst(p.x,p.y);
+      const pp=playerPos(now);
+      spawnBurst(pp.x,pp.y);
       sfx.bad();
     }
     return; // no platform ahead (finish): ignore the press
   }
+  if(S.mirror)d=-d;
   if(d===dirFor(S.cur)){
-    const pl=S.platforms[S.cur];
-    S.jump={from:S.cur,to:S.cur+1,t0:now,dur:JUMP_MS,x0:pl.x,y0:pl.y};
-    S.hopTimes.push(now);S.camY-=1+2*Math.min(1,S.speed/8);
-    addScore();sfx.up();
+    doJump(S.cur+1,JUMP_MS*gravDurMul(),46*gravArcMul(),false);
+    sfx.up();
   }else{
     if(MODES[S.mode].lethal){
       die('ONE LIFE','You turned the wrong way at height <b>'+S.score+'</b>.');
       return;
     }
     S.stunUntil=now+STUN_MS;S.shake=1;
-    const p=playerPos(now);
-    spawnBurst(p.x,p.y);
+    const pp=playerPos(now);
+    spawnBurst(pp.x,pp.y);
     sfx.bad();
   }
 }
-function addScore(){
-  S.score++;
-  if(S.mode!=='sprint')scoreEl.textContent=S.score;
+function doWarp(wo){
+  const now=performance.now();
+  const t=Math.min(S.cur+(wo||5),S.platforms.length-1);
+  if(t===S.cur){onLand();return} // degenerate tower: stay put
+  const from=playerPos(now);
+  spawnBurst(from.x,from.y,'178,108,255');
+  S.cur=t;S.jump=null;S.landT=now;
+  const p=S.platforms[t];
+  S.camY=p.y-40; // teleport re-frame: land with headroom to see what comes next
+  S.warpFlash=1;S.shake=Math.max(S.shake,.7);
+  sfx.warp();
+  spawnBurst(plX(p,now),p.y,'178,108,255');
+  ensure();
+  const M=MODES[S.mode];
+  if(M.finite&&S.cur>=M.finite){finishRace(now);return}
+  onLand(); // the target stair's own mechanic can chain (bounce / dash / warp)
 }
 function onLand(){
+  const now=performance.now();
   const p=S.platforms[S.cur];
-  spawnDust(p.x,p.y);
+  const px=plX(p,now);
+  spawnDust(px,p.y);
   sfx.land();
   ensure();
+  const k=p.k||'normal';
+  if(k==='mirror'){
+    S.mirror=!S.mirror; // the portal flips your controls until the next mirror
+    sfx.mirror();spawnBurst(px,p.y,'255,108,240');S.shake=Math.max(S.shake,.4);
+  }else if(k==='gravlow'||k==='gravhigh'){
+    const low=k==='gravlow';
+    S.grav={mode:low?'low':'high',left:GRAV_SECT};
+    if(low)sfx.grav();else sfx.gravH();
+    spawnBurst(px,p.y,low?'121,192,255':'255,154,92');
+  }else if(k==='hazard'){
+    // sentry orb patrols over the stair; landing while it hovers near the middle stings you
+    const osc=Math.sin(now*.001*(p.hms||2)+(p.hph||0))*(p.hamp||70);
+    if(Math.abs(osc)<24){
+      sfx.hit();spawnBurst(px,p.y-16,'255,84,112');S.shake=1.3;
+      if(MODES[S.mode].lethal){die('ONE LIFE','A sentry orb caught you at height <b>'+S.score+'</b>.');return}
+      S.stunUntil=now+STUN_MS;
+      return;
+    }
+  }else if(k==='bounce'){
+    const sk=p.sk||2;
+    S.autoT={at:now+90,fn:()=>{ // spring launches you sk stairs up — a short locked window first
+      const to=Math.min(S.cur+sk,S.platforms.length-1);
+      const pl2=S.platforms[S.cur];
+      doJump(to,200*gravDurMul(),84*gravArcMul(),true);
+      sfx.bounce();spawnBurst(plX(pl2,performance.now()),pl2.y,'82,224,138');
+    }};
+  }else if(k==='dash'){
+    S.autoT={at:now+60,fn:()=>{ // dash pad zips you to the very next stair, almost instantly
+      const to=Math.min(S.cur+1,S.platforms.length-1);
+      const pl2=S.platforms[S.cur];
+      const nx=S.platforms[to];
+      const dn=nx?Math.sign(nx.x-pl2.x)||1:1;
+      doJump(to,Math.max(28,45*gravDurMul()),10*gravArcMul(),true);
+      sfx.dash();
+      for(let i=0;i<7;i++)parts.push({x:pl2.x+rand(-14,14),y:pl2.y-rand(4,26),vx:-dn*rand(120,260),vy:rand(-14,14),g:0,life:rand(.2,.4),t:0,r:rand(1.5,3),c:'255,201,94'});
+    }};
+  }else if(k==='warp'){
+    const wo=p.wo||5;
+    S.autoT={at:now+130,fn:()=>doWarp(wo)}; // ring charges up, then folds space
+  }
 }
 addEventListener('keydown',e=>{
   if(e.key==='Escape'){if(screen!=='menu')showMenu();return}
@@ -412,7 +576,7 @@ const loadTower=()=>{try{const t=JSON.parse(localStorage.getItem('sc_tower'));
 }catch(e){}return null};
 const saveTower=()=>{try{localStorage.setItem('sc_tower',JSON.stringify(E.tower));E.dirty=false}catch(e){}};
 function randTower(){
-  const t=[{x:LANE/2,w:180}];let prev=t[0];
+  const t=[{x:LANE/2,w:180,k:'normal'}];let prev=t[0];
   const n=8+Math.floor(Math.random()*8);
   if(EASY){
     let px=LANE/2;
@@ -423,25 +587,74 @@ function randTower(){
       if(x>LANE-75)x=px-Math.abs(dx);
       t.push({x,w:EZ_W});px=x;
     }
-    return t;
+  }else{
+    for(let i=0;i<n;i++){
+      const nw=Math.round(rand(95,135));
+      let x=prev.x+(Math.random()<.5?-1:1)*rand(85,170);
+      if(x<nw/2+6)x=prev.x+Math.abs(x-prev.x);
+      if(x>LANE-nw/2-6)x=prev.x-Math.abs(x-prev.x);
+      t.push({x:eClamp(x,nw/2+6,LANE-nw/2-6),w:nw});
+      prev=t[t.length-1];
+    }
   }
-  for(let i=0;i<n;i++){
-    const nw=Math.round(rand(95,135));
-    let x=prev.x+(Math.random()<.5?-1:1)*rand(85,170);
-    if(x<nw/2+6)x=prev.x+Math.abs(x-prev.x);
-    if(x>LANE-nw/2-6)x=prev.x-Math.abs(x-prev.x);
-    t.push({x:eClamp(x,nw/2+6,LANE-nw/2-6),w:nw});
-    prev=t[t.length-1];
-  }
+  for(let i=1;i<t.length;i++)t[i].k=pickKind(i); // a random tower shows off a few mechanics right away
+  sanitizeKinds(t);
   return t;
 }
 function starterTower(){return[{x:LANE/2,w:180},{x:LANE/2-110,w:120},{x:LANE/2+120,w:120}]}
 function clampPlX(pl){pl.x=eClamp(pl.x,pl.w/2+6,LANE-pl.w/2-6)}
 function clampCam(){E.camY=eClamp(E.camY,-120,(E.tower.length-1)*STEP+120)}
 function updateEditInfo(){
-  $('editInfo').textContent=E.tower.length+' stairs · #'+E.sel+' selected · '+(E.dirty?'unsaved changes':'saved');
+  const pl=E.tower[E.sel];
+  const k=(pl&&pl.k)||'normal';
+  $('editInfo').textContent=E.tower.length+' stairs · #'+E.sel+' selected · '+k.toUpperCase()+' · '+(E.dirty?'unsaved changes':'saved');
+  const kr=$('kindRow');
+  if(kr)for(const b of kr.children)b.classList.toggle('on',b.dataset.k===k);
+  renderProps();
 }
 function flashInfo(msg){const el=$('editInfo');el.textContent=msg;clearTimeout(flashInfo._t);flashInfo._t=setTimeout(updateEditInfo,1200)}
+function setKind(k){
+  const pl=E.tower[E.sel];if(!pl||screen!=='edit')return;
+  pl.k=k;
+  if(k==='bounce'&&!pl.sk)pl.sk=2;
+  if(k==='warp'&&!pl.wo)pl.wo=5;
+  if(k==='mover'){if(!pl.ma)pl.ma=70;if(!pl.ms)pl.ms=1.8;if(pl.ph===undefined)pl.ph=Math.round(rand(0,6.28)*100)/100}
+  if(k==='hazard'){if(!pl.hamp)pl.hamp=70;if(!pl.hms)pl.hms=2;if(pl.hph===undefined)pl.hph=Math.round(rand(0,6.28)*100)/100}
+  E.dirty=true;updateEditInfo();
+}
+function renderProps(){ // context row: the selected stair's adjustable mechanic properties
+  const row=$('edProps');const pl=E.tower[E.sel];
+  if(!pl||screen!=='edit'){row.innerHTML='';return}
+  const k=pl.k||'normal';
+  const sig=E.sel+'|'+k+'|'+(pl.sk||0)+'|'+(pl.wo||0)+'|'+(pl.ma||0)+'|'+(pl.ms||0)+'|'+(pl.hamp||0)+'|'+(pl.hms||0);
+  if(sig===renderProps._s)return;renderProps._s=sig;
+  const B=(act,lab)=>'<button data-act="'+act+'" data-v="-1" title="decrease">'+lab+' &minus;</button><button data-act="'+act+'" data-v="1" title="increase">'+lab+' +</button>';
+  let h='<span class="pk">STAIR #'+E.sel+'</span>';
+  if(k==='normal')h+='<span class="pd">plain stair &mdash; press the arrow to hop up</span>';
+  else if(k==='dash')h+='<span class="pd">DASH &mdash; auto-zips to the next stair the moment you land</span>';
+  else if(k==='bounce')h+='<span class="pd">BOUNCE &mdash; auto-launch</span>'+B('sk','skip')+'<span class="pk">'+(pl.sk||2)+'</span>';
+  else if(k==='warp')h+='<span class="pd">WARP &mdash; teleport</span>'+B('wo','range')+'<span class="pk">+'+(pl.wo||5)+'</span>';
+  else if(k==='gravlow')h+='<span class="pd">LOW-G portal &mdash; floaty, slow jumps for '+GRAV_SECT+' stairs</span>';
+  else if(k==='gravhigh')h+='<span class="pd">HIGH-G portal &mdash; fast, snappy jumps for '+GRAV_SECT+' stairs</span>';
+  else if(k==='mirror')h+='<span class="pd">MIRROR portal &mdash; flips left/right until the next mirror</span>';
+  else if(k==='mover')h+='<span class="pd">MOVING stair</span>'+B('ma','swing')+'<span class="pk">'+Math.round(pl.ma||70)+'</span>'+B('ms','speed')+'<span class="pk">'+(pl.ms||1.8).toFixed(1)+'</span>';
+  else if(k==='hazard')h+='<span class="pd">SENTRY orb &mdash; landing near its middle stings you</span>'+B('hamp','reach')+'<span class="pk">'+Math.round(pl.hamp||70)+'</span>'+B('hms','speed')+'<span class="pk">'+(pl.hms||2).toFixed(1)+'</span>';
+  row.innerHTML=h;
+}
+$('edProps').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b||screen!=='edit')return;
+  const pl=E.tower[E.sel];if(!pl)return;
+  const a=b.dataset.act,v=+b.dataset.v;
+  if(a==='sk')pl.sk=eClamp((pl.sk||2)+v,2,4);
+  else if(a==='wo')pl.wo=eClamp((pl.wo||5)+v,2,12);
+  else if(a==='ma')pl.ma=eClamp((pl.ma||70)+v*15,20,130);
+  else if(a==='ms')pl.ms=+eClamp((pl.ms||1.8)+v*.3,.5,3).toFixed(2);
+  else if(a==='hamp')pl.hamp=eClamp((pl.hamp||70)+v*10,40,110);
+  else if(a==='hms')pl.hms=+eClamp((pl.hms||2)+v*.4,.8,3.2).toFixed(2);
+  E.dirty=true;updateEditInfo();
+});
+$('kindRow').innerHTML=KINDLIST.map(k=>'<button data-k="'+k[0]+'" style="color:'+(k[0]==='normal'?'#9fb0e8':KINDC[k[0]].s)+'">'+k[1]+'</button>').join('');
+$('kindRow').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setKind(b.dataset.k)});
 function selMove(d){
   E.sel=eClamp(E.sel+d,0,E.tower.length-1);
   const py=edAnchor()-(E.sel*STEP-E.camY);
@@ -471,12 +684,44 @@ function fixNearEqual(){
 }
 function openEditor(){
   const saved=loadTower();
-  E.tower=saved?saved.map(p=>({x:p.x,w:p.w})):randTower();
+  E.tower=saved?sanitizeKinds(saved.map(p=>({...p}))):randTower(); // keep every saved property; repair unfair auto-arrivals
   E.sel=0;E.camY=0;E.dirty=!saved;
   screen='edit';
   menuEl.classList.add('hidden');overEl.classList.add('hidden');
   setChrome('edit');
   updateEditInfo();
+}
+function edGlyph(k,p,x,py,i,T,esy,sxw){ // static mechanic marks in the editor
+  if(!k||k==='normal')return;
+  ctx.save();
+  ctx.font='800 11px ui-sans-serif,system-ui,sans-serif';
+  ctx.textAlign='center';ctx.textBaseline='alphabetic';
+  if(k==='bounce'){ctx.fillStyle='#52e08a';ctx.fillText('^^',x,py-8)}
+  else if(k==='dash'){ctx.fillStyle='#ffc95e';ctx.fillText('>>',x,py-8)}
+  else if(k==='warp'){
+    ctx.fillStyle='#b26cff';ctx.fillText('+'+(p.wo||5),x,py-8);
+    const tt=i+(p.wo||5);
+    if(tt<T.length){ // dashed line shows where this ring throws you
+      ctx.strokeStyle='rgba(178,108,255,.4)';ctx.setLineDash([4,6]);ctx.lineWidth=1.5;
+      ctx.beginPath();ctx.moveTo(x,py);ctx.lineTo(sxw(T[tt].x),esy(tt*STEP));ctx.stroke();ctx.setLineDash([]);
+    }
+  }
+  else if(k==='gravlow'){ctx.fillStyle='#79c0ff';ctx.fillText('\u2191 LOW-G',x,py-8)}
+  else if(k==='gravhigh'){ctx.fillStyle='#ff9a5c';ctx.fillText('\u2193 HIGH-G',x,py-8)}
+  else if(k==='mirror'){ctx.fillStyle='#ff6cf0';ctx.font='800 14px ui-sans-serif,system-ui,sans-serif';ctx.fillText('\u21c4',x,py-8)}
+  else if(k==='mover'){
+    const a=p.ma||70;
+    ctx.strokeStyle='rgba(255,211,110,.45)';ctx.lineWidth=2;
+    ctx.beginPath();ctx.moveTo(x-a-10,py+8);ctx.lineTo(x+a+10,py+8);ctx.stroke();
+    ctx.fillStyle='#ffd36e';ctx.fillText('\u2194',x,py-8);
+  }
+  else if(k==='hazard'){
+    const r=p.hamp||70;
+    ctx.strokeStyle='rgba(255,84,112,.35)';ctx.lineWidth=1.5;
+    ctx.beginPath();ctx.moveTo(x-r,py-26);ctx.lineTo(x+r,py-26);ctx.stroke();
+    ctx.fillStyle='#ff5470';ctx.beginPath();ctx.arc(x,py-26,5.5,0,7);ctx.fill();
+  }
+  ctx.restore();
 }
 function drawEditor(now){
   const T=E.tower,ANCHOR=edAnchor(),WS=wScale();
@@ -500,18 +745,21 @@ function drawEditor(now){
     const pl=T[i],py=esy(i*STEP);
     if(py<vyT||py>vyB)continue;
     const isSel=i===E.sel,isTop=i===T.length-1;
+    const k=pl.k||'normal';
+    const kc=KINDC[k]||KINDC.normal;
     ctx.save();
     if(isSel){ctx.shadowColor='#6ee7ff';ctx.shadowBlur=16}
     else if(isTop){ctx.shadowColor='#ffd76a';ctx.shadowBlur=14}
-    ctx.fillStyle=isTop?'#8a6d1f':(isSel?'#2c4a86':'#232b4d');
+    ctx.fillStyle=isTop?'#8a6d1f':kc.f;
     rr(sxw(pl.x)-pl.w/2,py,pl.w,16,7);ctx.fill();
     ctx.restore();
-    ctx.fillStyle=isTop?'#ffd76a':(isSel?'#7fd4ff':'#39466f');
+    ctx.fillStyle=isTop?'#ffd76a':kc.s;
     rr(sxw(pl.x)-pl.w/2+3,py+2,pl.w-6,4,3);ctx.fill();
     if(isSel){
       ctx.strokeStyle='#6ee7ff';ctx.lineWidth=2;
       rr(sxw(pl.x)-pl.w/2-5,py-5,pl.w+10,26,10);ctx.stroke();
     }
+    edGlyph(k,pl,sxw(pl.x),py,i,T,esy,sxw);
     ctx.font='700 11px ui-sans-serif,system-ui,sans-serif';
     ctx.textAlign='right';ctx.textBaseline='middle';
     ctx.fillStyle='rgba(180,195,255,.45)';
@@ -550,7 +798,7 @@ function drawEditor(now){
 $('tAdd').addEventListener('click',()=>{
   const T=E.tower,prev=T[T.length-1];
   const nw=Math.round(rand(95,135));
-  T.push({x:eClamp(prev.x+(Math.random()<.5?-1:1)*rand(85,160),nw/2+6,LANE-nw/2-6),w:nw});
+  T.push({x:eClamp(prev.x+(Math.random()<.5?-1:1)*rand(85,160),nw/2+6,LANE-nw/2-6),w:nw,k:'normal'});
   E.sel=T.length-1;E.dirty=true;
   E.camY=eClamp((T.length-1)*STEP,-120,(T.length-1)*STEP+120);
   updateEditInfo();
@@ -596,6 +844,57 @@ cv.addEventListener('wheel',e=>{if(screen!=='edit')return;e.preventDefault();E.c
 /* ---------------- drawing ---------------- */
 const stars=[];for(let i=0;i<90;i++)stars.push({x:Math.random(),y:Math.random(),d:rand(.3,1),r:rand(.6,1.8)});
 function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
+function kindGlyph(pl,plx,basex,py,now,dn){ // animated mechanic marks on live stairs
+  const k=pl.k;if(!k||k==='normal')return;
+  ctx.save();
+  if(k==='bounce'){
+    const bob=Math.sin(now*.008)*3;
+    ctx.strokeStyle='#52e08a';ctx.lineWidth=3;ctx.lineCap='round';ctx.shadowColor='#52e08a';ctx.shadowBlur=6;
+    for(let c=0;c<2;c++){const yy=py-10-c*8+bob;ctx.beginPath();ctx.moveTo(plx-7,yy+5);ctx.lineTo(plx,yy);ctx.lineTo(plx+7,yy+5);ctx.stroke()}
+  }else if(k==='dash'){
+    const d=dn||1;
+    ctx.strokeStyle='#ffc95e';ctx.lineWidth=2.5;ctx.lineCap='round';ctx.shadowColor='#ffc95e';ctx.shadowBlur=6;
+    for(let c=0;c<3;c++){const ox=(c-1)*13;ctx.beginPath();ctx.moveTo(plx+ox-4*d,py-5);ctx.lineTo(plx+ox+5*d,py-11);ctx.lineTo(plx+ox-4*d,py-17);ctx.stroke()}
+    ctx.globalAlpha=.5;ctx.beginPath();ctx.moveTo(plx-26*d,py+9);ctx.lineTo(plx-42*d,py+9);ctx.moveTo(plx-20*d,py+14);ctx.lineTo(plx-32*d,py+14);ctx.stroke();
+  }else if(k==='warp'){
+    ctx.strokeStyle='#b26cff';ctx.lineWidth=2.5;ctx.shadowColor='#b26cff';ctx.shadowBlur=8;
+    const a0=now*.0025,R=pl.w/2+11;
+    ctx.beginPath();ctx.arc(basex,py+8,R,a0,a0+4.4);ctx.stroke();
+    ctx.beginPath();ctx.arc(basex,py+8,R*.62,-a0*1.4,-a0*1.4+3.8);ctx.stroke();
+    ctx.shadowBlur=0;ctx.fillStyle='#b26cff';ctx.font='800 11px ui-sans-serif,system-ui,sans-serif';ctx.textAlign='center';
+    ctx.fillText('+'+(pl.wo||5),basex,py-14);
+  }else if(k==='gravlow'||k==='gravhigh'){
+    const up=k==='gravlow',col=up?'#79c0ff':'#ff9a5c';
+    ctx.fillStyle=col;ctx.shadowColor=col;ctx.shadowBlur=6;ctx.font='700 13px ui-sans-serif,system-ui,sans-serif';ctx.textAlign='center';
+    for(let a=0;a<3;a++){const tt=(now*.045+a*14)%42;const yy=up?py-8-tt:py-46+tt;ctx.globalAlpha=.85*(1-tt/42);ctx.fillText(up?'\u2191':'\u2193',basex-16+a*16,yy)}
+  }else if(k==='mirror'){
+    ctx.fillStyle='#ff6cf0';ctx.shadowColor='#ff6cf0';ctx.shadowBlur=10;ctx.font='800 16px ui-sans-serif,system-ui,sans-serif';ctx.textAlign='center';
+    ctx.fillText('\u21c4',plx,py-10);
+  }else if(k==='mover'){
+    const a=pl.ma||0;
+    ctx.strokeStyle='rgba(255,211,110,.4)';ctx.lineWidth=2;
+    ctx.beginPath();ctx.moveTo(basex-a-10,py+20);ctx.lineTo(basex+a+10,py+20);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(basex-a-10,py+16);ctx.lineTo(basex-a-10,py+24);ctx.moveTo(basex+a+10,py+16);ctx.lineTo(basex+a+10,py+24);ctx.stroke();
+  }else if(k==='hazard'){
+    const osc=Math.sin(now*.001*(pl.hms||2)+(pl.hph||0))*(pl.hamp||70);
+    ctx.save();rr(basex-pl.w/2,py,pl.w,16,7);ctx.clip(); // warning stripes on the stair itself
+    ctx.strokeStyle='rgba(255,84,112,.4)';ctx.lineWidth=3;
+    for(let s2=-pl.w;s2<pl.w;s2+=12){ctx.beginPath();ctx.moveTo(basex+s2,py+16);ctx.lineTo(basex+s2+16,py);ctx.stroke()}
+    ctx.restore();
+    const oyy=py-30+Math.sin(now*.004)*3;
+    ctx.strokeStyle='rgba(255,84,112,.25)';ctx.lineWidth=1.5; // patrol range hint
+    ctx.beginPath();ctx.moveTo(basex-(pl.hamp||70),oyy);ctx.lineTo(basex+(pl.hamp||70),oyy);ctx.stroke();
+    ctx.save();ctx.translate(plx+osc,oyy);ctx.rotate(now*.002); // the spinning sentry orb
+    ctx.fillStyle='#ff5470';ctx.shadowColor='#ff5470';ctx.shadowBlur=12;
+    ctx.beginPath();
+    for(let s2=0;s2<8;s2++){const a2=s2*Math.PI/4;ctx.lineTo(Math.cos(a2)*11,Math.sin(a2)*11);ctx.lineTo(Math.cos(a2+Math.PI/8)*6.5,Math.sin(a2+Math.PI/8)*6.5)}
+    ctx.closePath();ctx.fill();
+    ctx.shadowBlur=0;ctx.fillStyle='#ffd0d8';ctx.beginPath();ctx.arc(0,0,3,0,7);ctx.fill();
+    ctx.restore();
+    if(Math.abs(osc)<42){ctx.fillStyle='rgba(255,84,112,'+(.3*(1-Math.abs(osc)/42)).toFixed(3)+')';rr(basex-pl.w/2-2,py-3,pl.w+4,22,8);ctx.fill()} // danger shimmer near the middle
+  }
+  ctx.restore();
+}
 
 let last=performance.now();
 function frame(now){
@@ -618,6 +917,10 @@ function frame(now){
     const M=MODES[S.mode];
 
     // --- logic ---
+    // scheduled auto-launch (bounce / dash / warp wind-up)
+    if(S.autoT&&!S.over&&screen==='play'){
+      if(now>=S.autoT.at){const f=S.autoT.fn;S.autoT=null;if(!S.jump)f()}
+    }
     if(S.jump&&(now-S.jump.t0)/S.jump.dur>=1){
       S.cur=S.jump.to;S.jump=null;S.landT=now;
       if(M.finite&&S.cur>=M.finite)finishRace(now);
@@ -631,10 +934,11 @@ function frame(now){
       if(pp.y<=S.lavaY+16)die('MELTDOWN','The lava caught you at height <b>'+S.score+'</b>.');
     }
     if(screen==='play'&&!S.over){
+      if(S.cur>S.score)S.score=S.cur; // score = highest stair reached (warp/bounce/skips all count)
       if(M.finite&&S.runT0){
         scoreEl.textContent=fmtT((now-S.runT0)/1000);
         subEl.textContent='STAIR '+S.cur+'/'+M.finite;
-      }
+      }else if(scoreEl.textContent!==String(S.score))scoreEl.textContent=S.score;
     }
 
     const p=playerPos(now);
@@ -643,15 +947,26 @@ function frame(now){
     while(S.hopTimes.length&&S.hopTimes[0]<cut)S.hopTimes.shift();
     S.speed+=(S.hopTimes.length/.7-S.speed)*Math.min(1,dt*10);
     if(S.speed>S.peak)S.peak=S.speed;
-    if(screen==='play'){const t=S.speed.toFixed(1)+' stairs/s';if(spsEl.textContent!==t)spsEl.textContent=t;}
+    if(screen==='play'){
+      const t=S.speed.toFixed(1)+' stairs/s';if(spsEl.textContent!==t)spsEl.textContent=t;
+      let mh=''; // active-mechanic chips
+      if(S.mirror)mh+='<span class="chip mir">&#8644; MIRRORED</span>';
+      if(S.grav)mh+='<span class="chip '+(S.grav.mode==='low'?'gl':'gh')+'">'+(S.grav.mode==='low'?'LOW GRAVITY':'HIGH GRAVITY')+' &times;'+S.grav.left+'</span>';
+      if(mh!==frame._mh){frame._mh=mh;modsEl.innerHTML=mh}
+    }
     const sp=Math.max(0,Math.min(1,(S.speed-2.0)/3.5)); // 0 below ~2/s, full at ~5.5/s
     if(sp>.15&&S.jump){S.trail.push({x:p.x,y:p.y,t:now});if(S.trail.length>14)S.trail.shift();}
     while(S.trail.length&&now-S.trail[0].t>300)S.trail.shift();
+    if(S.grav&&screen==='play'&&!S.over&&Math.random()<dt*14){ // ambient motes inside a gravity section
+      const up=S.grav.mode==='low';
+      parts.push({x:p.x+rand(-34,34),y:p.y-rand(0,50),vx:rand(-8,8),vy:up?rand(26,64):-rand(50,110),g:0,life:rand(.5,1),t:0,r:rand(1.5,2.5),c:up?'121,192,255':'255,154,92'});
+    }
     const lagCap=Math.min(190,H*.28);
     S.camY+=(p.y-S.camY)*Math.min(.5,dt*20); // camera tracks tightly (partially smooth, never a snap) so stairs above the cube stay visible
     if(p.y-S.camY>lagCap)S.camY=p.y-lagCap;
     S.shake=Math.max(S.shake-dt*3,sp*.3);
     S.flash=Math.max(0,S.flash-dt*2.2);
+    S.warpFlash=Math.max(0,S.warpFlash-dt*2.2);
 
     ctx.save();
     if(S.shake>0)ctx.translate((Math.random()-.5)*S.shake*10,(Math.random()-.5)*S.shake*10);
@@ -662,20 +977,32 @@ function frame(now){
 
     const sx=wx=>laneX()+wx, sy=wy=>H*HORIZON-(wy-S.camY);
 
-    // platforms
+    // platforms (color + marks carry the mechanic; the glow still points at the next stair)
     const req=S.jump?S.jump.to:S.cur;
+    const warpT=new Set();
+    for(let i=0;i<S.platforms.length;i++){const q=S.platforms[i];if(q.k==='warp'){const tt=i+(q.wo||5);if(tt<S.platforms.length)warpT.add(tt)}}
     for(let i=0;i<S.platforms.length;i++){
       const pl=S.platforms[i],py=sy(pl.y);
       if(py<vyT||py>vyB)continue;
       const isNext=(i===req+1);
+      const basex=sx(pl.x),plx=sx(plX(pl,now));
+      const nx=S.platforms[i+1];
+      const dn=nx&&nx.x!==pl.x?Math.sign(nx.x-pl.x):1;
+      const kc=KINDC[pl.k]||KINDC.normal;
       ctx.save();
-      if(isNext){ctx.shadowColor='#6ee7ff';ctx.shadowBlur=(M.dark?26:16)+6*Math.sin(now*.006)}
+      if(isNext&&!pl.finish){ctx.shadowColor='#6ee7ff';ctx.shadowBlur=(M.dark?26:16)+6*Math.sin(now*.006)}
       if(pl.finish){ctx.shadowColor='#ffd76a';ctx.shadowBlur=20+8*Math.sin(now*.005)}
-      ctx.fillStyle=pl.finish?'#8a6d1f':(isNext?'#2c4a86':'#232b4d');
-      rr(sx(pl.x)-pl.w/2,py,pl.w,16,7);ctx.fill();
+      ctx.fillStyle=pl.finish?'#8a6d1f':kc.f;
+      rr(plx-pl.w/2,py,pl.w,16,7);ctx.fill();
+      if(isNext&&!pl.finish){ctx.strokeStyle='rgba(110,231,255,.85)';ctx.lineWidth=2;rr(plx-pl.w/2-2,py-2,pl.w+4,20,9);ctx.stroke()}
       ctx.restore();
-      ctx.fillStyle=pl.finish?'#ffd76a':(isNext?'#7fd4ff':'#39466f');
-      rr(sx(pl.x)-pl.w/2+3,py+2,pl.w-6,4,3);ctx.fill();
+      ctx.fillStyle=pl.finish?'#ffd76a':(isNext?'#7fd4ff':kc.s);
+      rr(plx-pl.w/2+3,py+2,pl.w-6,4,3);ctx.fill();
+      kindGlyph(pl,plx,basex,py,now,dn);
+      if(warpT.has(i)&&!pl.finish){ // incoming-warp marker: a ring throws you onto this stair
+        ctx.save();ctx.fillStyle='#b26cff';ctx.shadowColor='#b26cff';ctx.shadowBlur=8;
+        ctx.translate(basex,py-18);ctx.rotate(Math.PI/4);ctx.fillRect(-3.5,-3.5,7,7);ctx.restore();
+      }
       if(pl.finish){ // flag pole + checker flag
         const fx=sx(pl.x)+pl.w/2-12,fy=py;
         ctx.strokeStyle='#dfe6ff';ctx.lineWidth=3;
@@ -687,15 +1014,19 @@ function frame(now){
       }
     }
 
-    // direction arrow above next platform (hidden in dark mode beyond the light)
+    // direction arrow above next platform (hidden in dark mode beyond the light).
+    // While a mirror portal is active the glyph shows the key you must press NOW (flipped).
     const nxt=S.platforms[req+1];
     if(nxt){
-      const d=dirFor(req),ax=sx(nxt.x),ay=sy(nxt.y)-56+Math.sin(now*.005)*6;
+      let d=dirFor(req);
+      if(S.mirror)d=-d;
+      const ax=sx(nxt.x),ay=sy(nxt.y)-56+Math.sin(now*.005)*6;
+      const acol=S.mirror?'#ff6cf0':'#8fe9ff';
       ctx.save();
       ctx.font='800 52px ui-sans-serif,system-ui,sans-serif';
       ctx.textAlign='center';ctx.textBaseline='middle';
-      ctx.shadowColor='#6ee7ff';ctx.shadowBlur=18;
-      ctx.fillStyle='#8fe9ff';
+      ctx.shadowColor=acol;ctx.shadowBlur=18;
+      ctx.fillStyle=acol;
       ctx.fillText(d<0?'\u2190':'\u2192',ax,ay);
       ctx.restore();
     }
@@ -821,6 +1152,17 @@ function frame(now){
     while(slines.length>120)slines.shift();
 
     ctx.restore();
+    // screen-space: mirror vignette (controls are flipped — keep it visible at the edges)
+    if(S.mirror&&screen==='play'&&!S.over){
+      const mg=ctx.createRadialGradient(W/2,H*.55,Math.min(W,H)*.3,W/2,H*.55,Math.hypot(W,H)*.6);
+      mg.addColorStop(0,'rgba(255,108,240,0)');mg.addColorStop(1,'rgba(255,108,240,.15)');
+      ctx.fillStyle=mg;ctx.fillRect(0,0,W,H);
+    }
+    // screen-space: warp flash
+    if(S.warpFlash>0){
+      ctx.fillStyle='rgba(190,130,255,'+(S.warpFlash*.38).toFixed(3)+')';
+      ctx.fillRect(0,0,W,H);
+    }
     // screen-space: speed vignette
     if(sp>.15){
       const vg=ctx.createRadialGradient(W/2,H*.55,Math.min(W,H)*.32,W/2,H*.55,Math.hypot(W,H)*.62);
@@ -832,6 +1174,16 @@ function frame(now){
 }
 
 /* ---------------- boot ---------------- */
+$('mech').innerHTML=[
+  ['#52e08a','BOUNCE pad &mdash; auto-launch 2+ stairs'],
+  ['#ffc95e','DASH pad &mdash; zip to the next stair'],
+  ['#b26cff','WARP ring &mdash; teleport ahead'],
+  ['#79c0ff','LOW-G portal &mdash; floaty jumps &times;6'],
+  ['#ff9a5c','HIGH-G portal &mdash; snappy jumps &times;6'],
+  ['#ff6cf0','MIRROR portal &mdash; flips left/right'],
+  ['#ffd36e','MOVING stair &mdash; slides side to side'],
+  ['#ff5470','SENTRY orb &mdash; time your landing']
+].map(m=>'<span class="mc"><i style="background:'+m[0]+';box-shadow:0 0 6px '+m[0]+'"></i>'+m[1]+'</span>').join('');
 showMenu();
 requestAnimationFrame(frame);
 
@@ -839,6 +1191,7 @@ requestAnimationFrame(frame);
 window.__S=S;window.__dirFor=dirFor;window.__move=move;window.__start=startMode;window.__screen=()=>screen;
 window.__fx=()=>({speed:+S.speed.toFixed(2),sp:+Math.max(0,Math.min(1,(S.speed-2.0)/3.5)).toFixed(2),trail:S.trail.length,lines:slines.length,parts:parts.length});
 window.__ws=()=>wScale();
+window.__mech=()=>({mirror:S.mirror,grav:S.grav?S.grav.mode+'x'+S.grav.left:null,auto:!!S.autoT,kinds:S.platforms.slice(0,40).map(p=>p.k||'normal').join(',')});
 window.__E=E;window.__openEditor=openEditor;window.__saveTower=saveTower;window.__loadTower=loadTower;window.__fix=fixNearEqual;
 </script>
 </body>
