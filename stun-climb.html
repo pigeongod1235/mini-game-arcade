@@ -50,13 +50,13 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b0e1a;font-family:ui
 .mname{font-weight:800;letter-spacing:2px;font-size:17px;color:#8fe9ff}
 .mdesc{font-size:12.5px;opacity:.8;line-height:1.35}
 .mbest{font-size:11px;opacity:.55;letter-spacing:1px}
-#tgEasy{width:min(430px,92vw);display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 16px;border-radius:14px;border:1px solid rgba(139,155,255,.4);background:rgba(20,26,51,.75);color:#e8ecff;cursor:pointer;font-family:inherit;text-align:left;transition:border-color .15s,background .15s}
-#tgEasy:hover{border-color:#6ee7ff;background:rgba(110,231,255,.08)}
-#tgEasy .tl{font-weight:800;letter-spacing:2px;font-size:14px;color:#8fe9ff;display:flex;flex-direction:column;gap:2px}
-#tgEasy .ts{font-weight:400;letter-spacing:.3px;font-size:11px;opacity:.65;color:#e8ecff}
-#tgEasy .st{font-size:11px;font-weight:800;letter-spacing:1px;padding:4px 12px;border-radius:20px;border:1px solid rgba(139,155,255,.5);opacity:.75;flex:none}
-#tgEasy.on{border-color:rgba(126,240,212,.65)}
-#tgEasy.on .st{background:rgba(126,240,212,.16);border-color:#7ef0d4;color:#7ef0d4;opacity:1}
+.tgToggle{width:min(430px,92vw);display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 16px;border-radius:14px;border:1px solid rgba(139,155,255,.4);background:rgba(20,26,51,.75);color:#e8ecff;cursor:pointer;font-family:inherit;text-align:left;transition:border-color .15s,background .15s}
+.tgToggle:hover{border-color:#6ee7ff;background:rgba(110,231,255,.08)}
+.tgToggle .tl{font-weight:800;letter-spacing:2px;font-size:14px;color:#8fe9ff;display:flex;flex-direction:column;gap:2px}
+.tgToggle .ts{font-weight:400;letter-spacing:.3px;font-size:11px;opacity:.65;color:#e8ecff}
+.tgToggle .st{font-size:11px;font-weight:800;letter-spacing:1px;padding:4px 12px;border-radius:20px;border:1px solid rgba(139,155,255,.5);opacity:.75;flex:none}
+.tgToggle.on{border-color:rgba(126,240,212,.65)}
+.tgToggle.on .st{background:rgba(126,240,212,.16);border-color:#7ef0d4;color:#7ef0d4;opacity:1}
 #mech{display:flex;flex-wrap:wrap;gap:5px 14px;width:min(600px,94vw);justify-content:center;margin-top:2px}
 .mc{font-size:10.5px;opacity:.72;display:flex;align-items:center;gap:5px;letter-spacing:.4px}
 .mc i{width:8px;height:8px;border-radius:50%;display:inline-block;flex:none}
@@ -105,7 +105,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b0e1a;font-family:ui
 <div id="menu" class="overlay">
   <h1>STUN CLIMB</h1>
   <p class="tag">Five ways to climb &mdash; or build your own.</p>
-  <button id="tgEasy" title="all stairs the same size and spacing &mdash; easier rhythm"><span class="tl">EVEN STEPS<span class="ts">every stair the same size &amp; spacing &middot; easier rhythm</span></span><span class="st">OFF</span></button>
+  <button id="tgEasy" class="tgToggle" title="all stairs the same size and spacing &mdash; easier rhythm"><span class="tl">EVEN STEPS<span class="ts">every stair the same size &amp; spacing &middot; easier rhythm</span></span><span class="st">OFF</span></button>
+  <button id="tgClassic" class="tgToggle" title="the old way &mdash; plain stairs only, no pads, portals or hazards"><span class="tl">CLASSIC<span class="ts">the old version &mdash; plain stairs only &middot; no pads, portals or hazards</span></span><span class="st">OFF</span></button>
   <div id="modeList"></div>
   <div id="mech"></div>
   <p class="hint">&#8592; &#8594; arrow keys (or A/D) &middot; or tap the buttons &middot; wrong way = 0.6s stun &middot; chain hops mid-air for max speed &middot; colored stairs break the rules &mdash; learn them</p>
@@ -129,6 +130,7 @@ addEventListener('resize',resize);resize();
 
 const LANE=480,HORIZON=0.62,STUN_MS=600,JUMP_MS=120;
 let EASY=localStorage.getItem('sc_even')==='1'; // EVEN STEPS option: uniform size & spacing
+let CLASSIC=localStorage.getItem('sc_classic')==='1'; // CLASSIC option: the old plain-stairs version, no mechanics
 const EZ_W=120,EZ_OFF=80;
 const GRAV_SECT=6; // stairs a gravity portal bends the rules
 const laneX=()=>(W-LANE)/2;
@@ -184,7 +186,7 @@ let screen='menu'; // menu | play | over
 
 /* ---------------- tower generation ---------------- */
 function pickKind(i){
-  if(i<8)return'normal'; // warm-up: plain stairs only
+  if(i<8||CLASSIC)return'normal'; // warm-up: plain stairs only — CLASSIC keeps every generated stair plain
   let wD=.08,wB=.07,wM=.05,wR=.04,wG=.05,wH=.04,wW=.03;
   if(i>=20){wD=.09;wB=.08;wM=.06;wR=.06;wG=.07;wH=.06;wW=.05}
   if(i>=45){wD=.10;wB=.09;wM=.07;wR=.07;wG=.08;wH=.08;wW=.07} // ramp up the weirdness with altitude
@@ -328,6 +330,10 @@ const tgEasy=$('tgEasy');
 function refreshEasy(){tgEasy.classList.toggle('on',EASY);tgEasy.querySelector('.st').textContent=EASY?'ON':'OFF'}
 tgEasy.addEventListener('click',()=>{EASY=!EASY;try{localStorage.setItem('sc_even',EASY?'1':'0')}catch(e){}refreshEasy()});
 refreshEasy();
+const tgClassic=$('tgClassic');
+function refreshClassic(){tgClassic.classList.toggle('on',CLASSIC);tgClassic.querySelector('.st').textContent=CLASSIC?'ON':'OFF';$('mech').style.display=CLASSIC?'none':'flex'}
+tgClassic.addEventListener('click',()=>{CLASSIC=!CLASSIC;try{localStorage.setItem('sc_classic',CLASSIC?'1':'0')}catch(e){}refreshClassic()});
+refreshClassic();
 function updateBestHud(){
   if(!S.mode){bestEl.textContent='0';return}
   bestEl.textContent=bestText(S.mode);
