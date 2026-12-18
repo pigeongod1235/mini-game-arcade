@@ -451,8 +451,8 @@ function move(d){
     if(S.mirror)d=-d; // mirror portal: left and right swap
     const canChain=S.jump.to+1<S.platforms.length;
     if(canChain&&d===dirFor(S.jump.to)){
-      // chain: correct-direction press mid-air hops again instantly — unlimited speed for well-timed play
-      doJump(S.jump.to+1,JUMP_MS*gravDurMul(),46*gravArcMul(),true);
+      // chain: correct-direction press mid-air hops again instantly — chains chain: every press counts, no lock-out delay
+      doJump(S.jump.to+1,JUMP_MS*gravDurMul(),46*gravArcMul(),false);
       sfx.up();
     }else if(canChain){
       // wrong direction mid-air = stun (One Life = death) — mashing both buttons no longer free-chains
